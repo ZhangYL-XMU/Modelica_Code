@@ -2,3 +2,6 @@ Detail
 Constant
 test_detail
 compair
+PartialCellPressureDrop
+Detail_Cell
+Constant_Cell

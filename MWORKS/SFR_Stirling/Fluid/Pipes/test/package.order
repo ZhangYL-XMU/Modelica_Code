@@ -4,3 +4,4 @@ compare
 test_pipe_pT
 test_HeatTransfer_cmp
 test_pipe_sodium_variable
+test_pipe_upwind

@@ -1,5 +1,5 @@
 within SFR_Stirling.Thermal.Wall;
 package Materials
-  "壁材物性记录：PartialWallMaterial 接口、Steel316L、Tabulated"
+  "零外部依赖壁材物性包：PartialWallMaterial 接口、Steel316_IAEA（默认）、Steel316L、Steel316L_NIST、SS304_TRACE、HT9、Tabulated"
   annotation(__MWORKS(version="26.1.3"));
 end Materials;

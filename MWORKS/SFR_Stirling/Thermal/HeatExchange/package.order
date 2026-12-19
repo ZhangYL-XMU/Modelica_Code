@@ -2,3 +2,7 @@ HE1
 test_1
 CounterFlowPair
 IHX
+test_IHX_Steady
+test_IHX_Transient
+Channels
+IHX_Upwind
