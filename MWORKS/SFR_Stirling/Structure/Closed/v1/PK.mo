@@ -1,3 +1,4 @@
+within SFR_Stirling.Structure.Closed.v1;
 model PK
   // 2026-09-01 总装验证模型。一回路 = PrimaryLoop 标定版（份额 22.37/77.63、TubeWall、realExpression1/4 反馈、
   //   Teffref_fuel=864.05/Teffref_coolant=768.15、R=22.1/4.2/6400、HE1 N=10、Constant 40MW 参考）；
@@ -106,10 +107,10 @@ model PK
     annotation (Placement(transformation(origin={-80.9875,-48.991},
     extent={{-10,-10},{10,10}},
     rotation=90)));
-  Thermal.Volumes.TubeWall tubeWall(N=10, n_tubes=37, r_inner=0.0028, r_outer=0.003, length=1.1, T_start=823.15 "wall init 550C") 
+  Thermal.Legacy.TubeWall tubeWall(N=10, n_tubes=37, r_inner=0.0028, r_outer=0.003, length=1.1, T_start=823.15 "wall init 550C") 
     annotation (Placement(transformation(origin={-113.0056,13.009},
     extent={{10,-10},{-10,10}})));
-  Thermal.Volumes.TubeWall tubeWall1(N=10, n_tubes=114, r_inner=0.0028, r_outer=0.003, length=1.1, T_start=823.15 "wall init 550C") 
+  Thermal.Legacy.TubeWall tubeWall1(N=10, n_tubes=114, r_inner=0.0028, r_outer=0.003, length=1.1, T_start=823.15 "wall init 550C") 
     annotation (Placement(transformation(origin={-16,13.009},
     extent={{10,-10},{-10,10}})));
   Modelica.Thermal.HeatTransfer.Sources.PrescribedHeatFlow prescribedHeatFlow_inner[10] 
@@ -138,7 +139,7 @@ extent={{-10,-10},{10,10}})));
     annotation (Placement(transformation(origin={395.25,-37.1},
 extent={{-10,-10},{10,10}},
 rotation=90)));
-  Fluid.Pipes.pipe Engine_pipe(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, N=5, L_total=5, h_start=589680 "引擎入口~480℃剖面初值", m_flow_start=100) 
+  Fluid.Pipes.pipe Engine_pipe(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, N=5, L_total=5, h_start=589680 "引擎入口~480℃剖面初值", m_flow_start=100) 
     annotation (Placement(transformation(origin={395.25,-13.1},
 extent={{-10,10},{10,-10}})));
   Stirling.DoubleActing.DA_Engine_v2 Engine(heff=1.41) 

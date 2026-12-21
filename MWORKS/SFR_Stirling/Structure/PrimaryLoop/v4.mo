@@ -1,5 +1,5 @@
 within SFR_Stirling.Structure.PrimaryLoop;
-model v4 "一回路全系统升级版（变物性钠 + 一阶迎风管 + IHX_Upwind + 自研主泵，零外部热工库运行时依赖，无 PID 恒定额定流量自稳基准）"
+model v4 "变物性迎风一回路"
   inner Modelica.Fluid.System system(allowFlowReversal = true)
     annotation(Placement(transformation(origin = {-238, 152}, extent = {{-10, -10}, {10, 10}})));
 
@@ -7,7 +7,7 @@ model v4 "一回路全系统升级版（变物性钠 + 一阶迎风管 + IHX_Upw
   // 回路管段与腔室（全变物性钠 + 一阶迎风管道）
   //===========================================================================
   SFR_Stirling.Fluid.Pipes.pipe_upwind pipe_static1(
-    redeclare package Medium = SFR_Stirling.Media.Sodium.Sodium,
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium,
     N = 5,
     L_total = 10,
     Dh = 0.30,
@@ -19,7 +19,7 @@ model v4 "一回路全系统升级版（变物性钠 + 一阶迎风管 + IHX_Upw
     annotation(Placement(transformation(origin = {121.994, 111.009}, extent = {{-10, -10}, {10, 10}})));
 
   SFR_Stirling.Fluid.Pipes.pipe_upwind pipe_static2(
-    redeclare package Medium = SFR_Stirling.Media.Sodium.Sodium,
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium,
     N = 5,
     L_total = 10,
     Dh = 0.30,
@@ -31,7 +31,7 @@ model v4 "一回路全系统升级版（变物性钠 + 一阶迎风管 + IHX_Upw
     annotation(Placement(transformation(origin = {102.994, -112.991}, extent = {{10, -10}, {-10, 10}})));
 
   SFR_Stirling.Fluid.Vessels.MixingVolume volume(
-    redeclare package Medium = SFR_Stirling.Media.Sodium.Sodium,
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium,
     nPorts_a = 3,
     nPorts_b = 1,
     V = 10,
@@ -39,7 +39,7 @@ model v4 "一回路全系统升级版（变物性钠 + 一阶迎风管 + IHX_Upw
     annotation(Placement(transformation(origin = {4.99444, 89.009}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
 
   SFR_Stirling.Fluid.Vessels.MixingVolume volume1(
-    redeclare package Medium = SFR_Stirling.Media.Sodium.Sodium,
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium,
     nPorts_a = 1,
     nPorts_b = 3,
     V = 10,
@@ -75,39 +75,39 @@ model v4 "一回路全系统升级版（变物性钠 + 一阶迎风管 + IHX_Upw
   // 自研主泵、膨胀箱、IHX_Upwind 与二次侧边界
   //===========================================================================
   SFR_Stirling.Fluid.Machines.Pump_SimpleMassFlow pump1(
-    redeclare package Medium = SFR_Stirling.Media.Sodium.Sodium,
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium,
     m_flow_nominal = 280.6,
     use_input = false)
     annotation(Placement(transformation(origin = {148.994435, -113.009}, extent = {{10, -10}, {-10, 10}})));
 
   SFR_Stirling.Fluid.Vessels.ExpansionTank expansionTank(
-    redeclare package Medium = SFR_Stirling.Media.Sodium.Sodium,
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium,
     A = 1,
     V0 = 0.001,
     level_start = 1,
     p_start = 100000.0,
-    h_start = SFR_Stirling.Media.Sodium.Sodium.specificEnthalpy_pTX(100000.0, 823.15, SFR_Stirling.Media.Sodium.Sodium.reference_X) "热段 550℃ 变物性精确比焓")
+    h_start = SFR_Stirling.Media.Fluids.Sodium.Sodium.specificEnthalpy_pTX(100000.0, 823.15, SFR_Stirling.Media.Fluids.Sodium.Sodium.reference_X) "热段 550℃ 变物性精确比焓")
     annotation(Placement(transformation(origin = {152.994435, 173.009}, extent = {{-10, -10}, {10, 10}})));
 
   SFR_Stirling.Fluid.Vessels.SpecifiedResistance resistance_toBoundary(
-    redeclare package Medium = SFR_Stirling.Media.Sodium.Sodium,
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium,
     R = 0.1)
     annotation(Placement(transformation(origin = {170.994435, 137.009}, extent = {{-10, -10}, {10, 10}})));
 
   SFR_Stirling.Thermal.HeatExchange.IHX_Upwind ihx(
-    redeclare package Medium_shell = SFR_Stirling.Media.Sodium.Sodium,
-    redeclare package Medium_tube = SFR_Stirling.Media.Sodium.Sodium)
+    redeclare package Medium_shell = SFR_Stirling.Media.Fluids.Sodium.Sodium,
+    redeclare package Medium_tube = SFR_Stirling.Media.Fluids.Sodium.Sodium)
     annotation(Placement(transformation(origin = {255.005565, 21.018}, extent = {{10, 10}, {-10, -10}}, rotation = 90)));
 
   Modelica.Fluid.Sources.MassFlowSource_T boundary3(
-    redeclare package Medium = SFR_Stirling.Media.Sodium.Sodium,
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium,
     nPorts = 1,
     m_flow = 308.4,
     T(displayUnit = "degC") = 703.15)
     annotation(Placement(transformation(origin = {341.005565, -40.982}, extent = {{10, -10}, {-10, 10}})));
 
   Modelica.Fluid.Sources.Boundary_pT boundary2(
-    redeclare package Medium = SFR_Stirling.Media.Sodium.Sodium,
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium,
     nPorts = 1,
     p = 100000,
     T = 803.15)
@@ -117,7 +117,7 @@ model v4 "一回路全系统升级版（变物性钠 + 一阶迎风管 + IHX_Upw
   // 堆芯三并联通道（内堆芯 / 外堆芯 / 屏蔽反射层）与配流阻力
   //===========================================================================
   SFR_Stirling.Fluid.Pipes.pipe_upwind shieldReflector(
-    redeclare package Medium = SFR_Stirling.Media.Sodium.Sodium,
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium,
     N = 2,
     n_pipe = 54,
     L_total = 1.5,
@@ -131,7 +131,7 @@ model v4 "一回路全系统升级版（变物性钠 + 一阶迎风管 + IHX_Upw
     annotation(Placement(transformation(origin = {76.9764, 13.009}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
 
   SFR_Stirling.Fluid.Pipes.pipe_upwind innerCore_in(
-    redeclare package Medium = SFR_Stirling.Media.Sodium.Sodium,
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium,
     N = 2,
     n_pipe = 37,
     L_total = 0.25,
@@ -145,7 +145,7 @@ model v4 "一回路全系统升级版（变物性钠 + 一阶迎风管 + IHX_Upw
     annotation(Placement(transformation(origin = {-81.0056, -10.991}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
 
   SFR_Stirling.Fluid.Pipes.pipe_upwind innerCore(
-    redeclare package Medium = SFR_Stirling.Media.Sodium.Sodium,
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium,
     N = 11,
     n_pipe = 37,
     L_total = 1.1,
@@ -162,7 +162,7 @@ model v4 "一回路全系统升级版（变物性钠 + 一阶迎风管 + IHX_Upw
     annotation(Placement(transformation(origin = {-81.0056, 13.009}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
 
   SFR_Stirling.Fluid.Pipes.pipe_upwind innerCore_out(
-    redeclare package Medium = SFR_Stirling.Media.Sodium.Sodium,
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium,
     N = 2,
     n_pipe = 37,
     L_total = 0.15,
@@ -176,7 +176,7 @@ model v4 "一回路全系统升级版（变物性钠 + 一阶迎风管 + IHX_Upw
     annotation(Placement(transformation(origin = {-81.0056, 37.009}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
 
   SFR_Stirling.Fluid.Pipes.pipe_upwind outerCore_in(
-    redeclare package Medium = SFR_Stirling.Media.Sodium.Sodium,
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium,
     N = 2,
     n_pipe = 114,
     L_total = 0.25,
@@ -190,7 +190,7 @@ model v4 "一回路全系统升级版（变物性钠 + 一阶迎风管 + IHX_Upw
     annotation(Placement(transformation(origin = {4.99444, -10.991}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
 
   SFR_Stirling.Fluid.Pipes.pipe_upwind outerCore(
-    redeclare package Medium = SFR_Stirling.Media.Sodium.Sodium,
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium,
     N = 11,
     n_pipe = 114,
     L_total = 1.1,
@@ -207,7 +207,7 @@ model v4 "一回路全系统升级版（变物性钠 + 一阶迎风管 + IHX_Upw
     annotation(Placement(transformation(origin = {4.99444, 13.009}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
 
   SFR_Stirling.Fluid.Pipes.pipe_upwind outerCore_out(
-    redeclare package Medium = SFR_Stirling.Media.Sodium.Sodium,
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium,
     N = 2,
     n_pipe = 114,
     L_total = 0.15,
@@ -221,17 +221,17 @@ model v4 "一回路全系统升级版（变物性钠 + 一阶迎风管 + IHX_Upw
     annotation(Placement(transformation(origin = {4.99444, 37.009}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
 
   SFR_Stirling.Fluid.Vessels.SpecifiedResistance resistance_shield(
-    redeclare package Medium = SFR_Stirling.Media.Sodium.Sodium,
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium,
     R = 3166 "屏蔽+反射等温流道 0.500 kg/s（v4 末轮配流标定）")
     annotation(Placement(transformation(origin = {76.9944, -48.991}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
 
   SFR_Stirling.Fluid.Vessels.SpecifiedResistance resistance_outer(
-    redeclare package Medium = SFR_Stirling.Media.Sodium.Sodium,
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium,
     R = 4.20 "外堆芯 217.40 kg/s（v4 末轮配流标定）")
     annotation(Placement(transformation(origin = {4.99444, -48.991}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
 
   SFR_Stirling.Fluid.Vessels.SpecifiedResistance resistance_inner(
-    redeclare package Medium = SFR_Stirling.Media.Sodium.Sodium,
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium,
     R = 17.22 "内堆芯 62.70 kg/s（v4 末轮配流标定）")
     annotation(Placement(transformation(origin = {-80.9875, -48.991}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
 

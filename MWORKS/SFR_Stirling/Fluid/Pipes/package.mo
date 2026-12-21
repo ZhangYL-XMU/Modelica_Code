@@ -1,4 +1,4 @@
 within SFR_Stirling.Fluid;
-package Pipes
-  annotation(__MWORKS(version="2025b"));
+package Pipes "一维液态金属管道"
+  annotation(__MWORKS(version="26.6.0"));
 end Pipes;

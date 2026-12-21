@@ -6,18 +6,18 @@ model IHX
   import Modelica.Fluid.Types.Dynamics;
 
   //========= 介质（壳/管可分设；Medium_tube 默认独立取变物性钠，异种/常物性请两侧同时 redeclare） =========
-  replaceable package Medium_shell = SFR_Stirling.Media.Sodium.Sodium
+  replaceable package Medium_shell = SFR_Stirling.Media.Fluids.Sodium.Sodium
     constrainedby Modelica.Media.Interfaces.PartialMedium
     "壳侧（一次侧）工作介质（默认变物性液态钠；快速试算可 redeclare 为 ConstantPropertyLiquidSodium）"
     annotation(choicesAllMatching=true, Dialog(tab="介质"));
-  replaceable package Medium_tube = SFR_Stirling.Media.Sodium.Sodium
+  replaceable package Medium_tube = SFR_Stirling.Media.Fluids.Sodium.Sodium
     constrainedby Modelica.Media.Interfaces.PartialMedium
     "管侧（二次侧）工作介质（默认变物性液态钠；与壳侧同介质时请同步 redeclare）"
     annotation(choicesAllMatching=true, Dialog(tab="介质"));
 
   //========= 壁材与壁面模型（可替换） =========
-  replaceable package WallMaterial = SFR_Stirling.Thermal.Wall.Materials.Steel316_IAEA
-    constrainedby SFR_Stirling.Thermal.Wall.Materials.PartialWallMaterial
+  replaceable package WallMaterial = SFR_Stirling.Media.Solids.Steel316_IAEA
+    constrainedby SFR_Stirling.Media.Solids.PartialWallMaterial
     "壁材包（默认 IAEA-THPH 2008 AISI 316 奥氏体不锈钢 rho/cp/k(T)；可换 Steel316L 老基准、Steel316L_NIST、SS304_TRACE、HT9、Tabulated）"
     annotation(choicesAllMatching=true, Dialog(tab="壁面", group="材料"));
   replaceable model Wall = SFR_Stirling.Thermal.Wall.WallConduction
@@ -451,7 +451,7 @@ equation
     Documentation(info="<html>
 <h4>模型定位</h4>
 <p>直管管壳式中间热交换器（IHX）分节段一维模型。一次侧（一回路放射性钠）走<b>壳程</b>放热，二次侧（二回路中间钠）走<b>管程</b>吸热；
-默认逆流（<code>counterCurrent=true</code>），可切并流。两侧流体通道为可替换模型 <code>Channel_shell</code>/<code>Channel_tube</code>（Nw=N-1 个控制体）：默认 <code>LegacyPipeChannel</code>（原样包装 <code>SFR_Stirling.Fluid.Pipes.pipe</code>，方程零改动，老基准归一致），可切为 <code>UpwindPipeChannel</code>（包装 <code>pipe_upwind</code> 体心一阶迎风，低流量无奇偶振荡），或直接使用快捷模型 <code>IHX_Upwind</code>。顶层参数 <code>energyDynamics_fluid</code>、<code>allowFlowReversal</code> 透传通道（仅 UpwindPipeChannel 生效），<code>useFluidProfileInit</code> 控制沿轴初值剖面。
+默认逆流（<code>counterCurrent=true</code>），可切并流。两侧流体通道为可替换模型 <code>Channel_shell</code>/<code>Channel_tube</code>（Nw=N-1 个控制体）：默认 <code>LegacyPipeChannel</code>（封装 <code>SFR_Stirling.Fluid.Pipes.pipe</code>），可切为 <code>UpwindPipeChannel</code>（包装 <code>pipe_upwind</code> 体心一阶迎风，低流量无奇偶振荡），或直接使用快捷模型 <code>IHX_Upwind</code>。顶层参数 <code>energyDynamics_fluid</code>、<code>allowFlowReversal</code> 透传通道（仅 UpwindPipeChannel 生效），<code>useFluidProfileInit</code> 控制沿轴初值剖面。
 径向壁面为可替换的 <code>Wall</code>（默认 <code>WallConduction</code>：积分热导率 + 单节点集总热容，可选 <code>nR</code> 分层与污垢热阻），
 壁材为可替换包 <code>WallMaterial</code>（默认 IAEA-THPH 2008 AISI 316）。零 TY 依赖，不修改 pipe。</p>
 

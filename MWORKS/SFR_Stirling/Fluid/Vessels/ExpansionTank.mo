@@ -1,5 +1,5 @@
 within SFR_Stirling.Fluid.Vessels;
-model ExpansionTank "带覆盖气体的膨胀箱（移植自 TRANSFORM.Fluid.Volumes.ExpansionTank_1Port，纯 MSL 端口）"
+model ExpansionTank "带覆盖气体的膨胀箱"
   import SI = Modelica.SIunits;
   replaceable package Medium = Modelica.Media.Interfaces.PartialMedium annotation(choicesAllMatching=true);
 

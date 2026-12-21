@@ -44,23 +44,23 @@ points={{20,40},{-20,30},{20,20},{-20,10},{20,0},{-20,-10},{20,-20},{-20,-30},{2
     annotation (Placement(transformation(origin={7.10543e-15,-8},
     extent={{-10,-10},{10,10}},
     rotation=90)));
-  SFR_Stirling.Fluid.Pipes.pipe shell(N=N, redeclare package Medium = SFR_Stirling.Media.Sodium.ConstantPropertyLiquidSodium, L_total=L_total, Dh(displayUnit="mm")=Dh_shell, n_pipe=n_tubes, T_wall_start=T_wall_ref, m_flow_start=1, CF_HeatTransfer=CF_HeatTransfer, momentumDynamics=Modelica.Fluid.Types.Dynamics.SteadyState) 
+  SFR_Stirling.Fluid.Pipes.pipe shell(N=N, redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.ConstantPropertyLiquidSodium, L_total=L_total, Dh(displayUnit="mm")=Dh_shell, n_pipe=n_tubes, T_wall_start=T_wall_ref, m_flow_start=1, CF_HeatTransfer=CF_HeatTransfer, momentumDynamics=Modelica.Fluid.Types.Dynamics.SteadyState) 
     annotation (Placement(transformation(origin={7.10543e-15,-62},
     extent={{-10,-10},{10,10}})));
-  SFR_Stirling.Fluid.Pipes.pipe tube(redeclare package Medium = SFR_Stirling.Media.Sodium.ConstantPropertyLiquidSodium, N=N, L_total=L_total, n_pipe=n_tubes, Dh(displayUnit="mm")=Dh_tube, T_wall_start=T_wall_ref, m_flow_start=1, CF_HeatTransfer=CF_HeatTransfer, momentumDynamics=Modelica.Fluid.Types.Dynamics.SteadyState) 
+  SFR_Stirling.Fluid.Pipes.pipe tube(redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.ConstantPropertyLiquidSodium, N=N, L_total=L_total, n_pipe=n_tubes, Dh(displayUnit="mm")=Dh_tube, T_wall_start=T_wall_ref, m_flow_start=1, CF_HeatTransfer=CF_HeatTransfer, momentumDynamics=Modelica.Fluid.Types.Dynamics.SteadyState) 
     annotation (Placement(transformation(origin={7.10543e-15,59.9819},
     extent={{-10,-10},{10,10}},
     rotation=180)));
-  Modelica.Fluid.Interfaces.FluidPort_a tube_in(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium) 
+  Modelica.Fluid.Interfaces.FluidPort_a tube_in(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium) 
     annotation (Placement(transformation(origin={102,59.9819},
     extent={{-10,-10},{10,10}})));
-  Modelica.Fluid.Interfaces.FluidPort_b tube_out(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium) 
+  Modelica.Fluid.Interfaces.FluidPort_b tube_out(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium) 
     annotation (Placement(transformation(origin={-102,59.9819},
     extent={{-10,-10},{10,10}})));
-  Modelica.Fluid.Interfaces.FluidPort_a shell_in(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium) 
+  Modelica.Fluid.Interfaces.FluidPort_a shell_in(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium) 
     annotation (Placement(transformation(origin={-102,-62.0181},
     extent={{-10,-10},{10,10}})));
-  Modelica.Fluid.Interfaces.FluidPort_b shell_out(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium) 
+  Modelica.Fluid.Interfaces.FluidPort_b shell_out(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium) 
     annotation (Placement(transformation(origin={102,-62.0181},
     extent={{-10,-10},{10,10}})));
   SFR_Stirling.Thermal.HeatExchange.CounterFlowPair counterFlow(n=N - 1, counterCurrent=true) 

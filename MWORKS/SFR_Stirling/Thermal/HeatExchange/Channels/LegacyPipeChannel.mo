@@ -1,6 +1,6 @@
 within SFR_Stirling.Thermal.HeatExchange.Channels;
 model LegacyPipeChannel
-  "旧管道适配通道：原样实例化 SFR_Stirling.Fluid.Pipes.pipe（方程零改动，默认通道，保证老基准回归比特一致），仅按 PartialIHXChannel 契约汇总输出"
+  "经典管道适配通道（封装 SFR_Stirling.Fluid.Pipes.pipe）"
   import SI = Modelica.Units.SI;
   import Modelica.Constants.pi;
   extends SFR_Stirling.Thermal.HeatExchange.Channels.PartialIHXChannel(final supportsFlowReversal = false);

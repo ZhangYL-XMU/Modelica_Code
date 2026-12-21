@@ -1,4 +1,4 @@
 within SFR_Stirling.Stirling;
-package StirlingEngine
-  annotation(__MWORKS(version="2025b"));
+package StirlingEngine "斯特林整机封装"
+  annotation(__MWORKS(version="26.6.0"));
 end StirlingEngine;

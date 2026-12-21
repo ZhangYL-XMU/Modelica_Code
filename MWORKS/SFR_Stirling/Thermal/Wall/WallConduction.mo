@@ -1,6 +1,6 @@
 within SFR_Stirling.Thermal.Wall;
 model WallConduction
-  "圆柱壁径向积分热导率传热模型（支持 nR=1 单节点半壁积分精确与 nR>=2 几何中点圆柱分层有限体积；区分污垢表面与金属表面温度；仅径向导热，零外部依赖）"
+  "圆柱壁面径向导热模型（支持单/多径向分层与污垢热阻）"
   import SI = Modelica.Units.SI;
   import Modelica.Constants;
   import Modelica.Fluid.Types.Dynamics;
@@ -204,7 +204,7 @@ initial equation
     Documentation(info="<html>
 <h4>功能与架构</h4>
 <p>圆柱壁径向<b>积分热导率</b>传热组件（仅径向导热，不含轴向导热），继承自 <code>PartialRadialWall</code>，
-零外部依赖（纯 MSL 4.0.0），默认壁材为 <code>Steel316_IAEA</code>（IAEA-THPH 2008 AISI 316）。</p>
+默认壁材为 <code>Steel316_IAEA</code>（IAEA-THPH 2008 AISI 316）。</p>
 <ul>
 <li><b><code>nR = 1</code>（默认）</b>：内外半壁各自采用局部积分热导率 <code>lambdaBar(T_metal_a, T_m)</code> 与
 <code>lambdaBar(T_metal_b, T_m)</code>，几何中点 <code>r_mid = sqrt(r_in*r_out)</code> 保证稳态 <code>Kint(T_m)</code> 精确相消，

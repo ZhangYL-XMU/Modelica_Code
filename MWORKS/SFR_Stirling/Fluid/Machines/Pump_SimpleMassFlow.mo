@@ -1,5 +1,5 @@
 within SFR_Stirling.Fluid.Machines;
-  model Pump_SimpleMassFlow "Prescribes mass flow rate across the component"
+  model Pump_SimpleMassFlow "定质量流量主泵"
     replaceable package Medium =
       Modelica.Media.Interfaces.PartialMedium "Medium model" 
       annotation(choicesAllMatching = true);

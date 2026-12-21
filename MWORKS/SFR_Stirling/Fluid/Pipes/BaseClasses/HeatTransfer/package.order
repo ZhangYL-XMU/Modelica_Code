@@ -1,6 +1,5 @@
 circle
 core
-test_newton
 PartialCellHeatTransfer
 circle_Cell
 core_Cell

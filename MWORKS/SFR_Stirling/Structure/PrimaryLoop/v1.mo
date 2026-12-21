@@ -1,31 +1,32 @@
+within SFR_Stirling.Structure.PrimaryLoop;
   model v1
     annotation(__MWORKS(version="26.1.3",ContinueSimConfig(SaveContinueFile="false",SaveBeforeStop="false",NumberBeforeStop=1,FixedContinueInterval="false",ContinueIntervalLength=3600,ContinueTimeVector)),Diagram(coordinateSystem(extent={{-100,-100},{100,100}},
 grid={2,2})),experiment(Algorithm=Dassl,InlineIntegrator=false,InlineStepSize=false,Interval=0.01,StartTime=0,StopTime=3600,StoreEventValue=0,Tolerance=0.0001));
-    TYThermoFluidSys.Sensors.SensorT TSensor1(redeclare package Medium = SFR_Stirling.Media.Sodium.ConstantPropertyLiquidSodium) 
+    TYThermoFluidSys.Sensors.SensorT TSensor1(redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.ConstantPropertyLiquidSodium) 
       annotation (Placement(transformation(origin={-37,40.8213},
 extent={{-10,-10},{10,10}})));
-    TYThermoFluidSys.Sensors.SensorT TSensor2(redeclare package Medium = SFR_Stirling.Media.Sodium.ConstantPropertyLiquidSodium) 
+    TYThermoFluidSys.Sensors.SensorT TSensor2(redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.ConstantPropertyLiquidSodium) 
       annotation (Placement(transformation(origin={31,112},
 extent={{-10,-10},{10,10}})));
-    SFR_Stirling.Fluid.Pipes.pipe pipe1(redeclare package Medium = SFR_Stirling.Media.Sodium.ConstantPropertyLiquidSodium, N=5, height_ab=-10, initFromEnthalpy=true, h_start=519165, n_pipe=30, m_flow_start=1.34) 
+    SFR_Stirling.Fluid.Pipes.pipe pipe1(redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.ConstantPropertyLiquidSodium, N=5, height_ab=-10, initFromEnthalpy=true, h_start=519165, n_pipe=30, m_flow_start=1.34) 
       annotation (Placement(transformation(origin={-3,-6},
 extent={{-10,-10},{10,10}},
 rotation=90)));
-    SFR_Stirling.Fluid.Pipes.pipe pipe2(redeclare package Medium = SFR_Stirling.Media.Sodium.ConstantPropertyLiquidSodium, N=5, height_ab=-10, initFromEnthalpy=true, h_start=519165, n_pipe=180, momentumDynamics=Modelica.Fluid.Types.Dynamics.SteadyState) 
+    SFR_Stirling.Fluid.Pipes.pipe pipe2(redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.ConstantPropertyLiquidSodium, N=5, height_ab=-10, initFromEnthalpy=true, h_start=519165, n_pipe=180, momentumDynamics=Modelica.Fluid.Types.Dynamics.SteadyState) 
       annotation (Placement(transformation(origin={77,-6},
 extent={{-10,-10},{10,10}},
 rotation=90)));
-    Fluid.Pipes.pipe pipe_static1(N=5, redeclare package Medium = SFR_Stirling.Media.Sodium.ConstantPropertyLiquidSodium, initFromEnthalpy=true, h_start=519165, wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.SteadyState) 
+    Fluid.Pipes.pipe pipe_static1(N=5, redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.ConstantPropertyLiquidSodium, initFromEnthalpy=true, h_start=519165, wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.SteadyState) 
       annotation (Placement(transformation(origin={123,92},
 extent={{-10,-10},{10,10}})));
-    SFR_Stirling.Fluid.Pipes.pipe pipe_static2(N=5, redeclare package Medium = SFR_Stirling.Media.Sodium.ConstantPropertyLiquidSodium, initFromEnthalpy=true, h_start=519165, wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.SteadyState) 
+    SFR_Stirling.Fluid.Pipes.pipe pipe_static2(N=5, redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.ConstantPropertyLiquidSodium, initFromEnthalpy=true, h_start=519165, wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.SteadyState) 
       annotation (Placement(transformation(origin={115,-112},
 extent={{10,-10},{-10,10}})));
-    SFR_Stirling.Fluid.Vessels.MixingVolume volume(nPorts_a=2, nPorts_b=1, V=10, redeclare package Medium = SFR_Stirling.Media.Sodium.ConstantPropertyLiquidSodium) 
+    SFR_Stirling.Fluid.Vessels.MixingVolume volume(nPorts_a=2, nPorts_b=1, V=10, redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.ConstantPropertyLiquidSodium) 
       annotation (Placement(transformation(origin={31,60},
 extent={{-10,-10},{10,10}},
 rotation=90)));
-    SFR_Stirling.Fluid.Vessels.MixingVolume volume1(redeclare package Medium = SFR_Stirling.Media.Sodium.ConstantPropertyLiquidSodium, nPorts_a=1, nPorts_b=2, V=10) 
+    SFR_Stirling.Fluid.Vessels.MixingVolume volume1(redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.ConstantPropertyLiquidSodium, nPorts_a=1, nPorts_b=2, V=10) 
       annotation (Placement(transformation(origin={31,-82},
 extent={{-10,-10},{10,10}},
 rotation=90)));
@@ -65,23 +66,23 @@ extent={{-10,-10},{10,10}})));
     Modelica.Thermal.HeatTransfer.Sources.PrescribedHeatFlow prescribedHeatFlow1 
       annotation (Placement(transformation(origin={45,-6},
 extent={{-10,-10},{10,10}})));
-    SFR_Stirling.Fluid.Machines.Pump_SimpleMassFlow pump1(m_flow_nominal=280.6, redeclare package Medium = SFR_Stirling.Media.Sodium.ConstantPropertyLiquidSodium) 
+    SFR_Stirling.Fluid.Machines.Pump_SimpleMassFlow pump1(m_flow_nominal=280.6, redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.ConstantPropertyLiquidSodium) 
       annotation (Placement(transformation(origin={178.011,-114.009},
 extent={{10,-10},{-10,10}})));
-    SFR_Stirling.Fluid.Vessels.ExpansionTank expansionTank(redeclare package Medium = SFR_Stirling.Media.Sodium.ConstantPropertyLiquidSodium, A=1, V0=0.001, level_start=1, h_start=469125, p_start=100000.0) 
+    SFR_Stirling.Fluid.Vessels.ExpansionTank expansionTank(redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.ConstantPropertyLiquidSodium, A=1, V0=0.001, level_start=1, h_start=469125, p_start=100000.0) 
       annotation (Placement(transformation(origin={156,146},
 extent={{-10,-10},{10,10}})));
-    SFR_Stirling.Fluid.Vessels.SpecifiedResistance resistance_toBoundary(redeclare package Medium = SFR_Stirling.Media.Sodium.ConstantPropertyLiquidSodium, R=0.1) 
+    SFR_Stirling.Fluid.Vessels.SpecifiedResistance resistance_toBoundary(redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.ConstantPropertyLiquidSodium, R=0.1) 
       annotation (Placement(transformation(origin={146,118},
 extent={{10,-10},{-10,10}})));
     SFR_Stirling.Thermal.HeatExchange.HE1 hE1_1(shell(momentumDynamics=Modelica.Fluid.Types.Dynamics.SteadyState)) 
       annotation (Placement(transformation(origin={256.01113,2.009},
 extent={{10,10},{-10,-10}},
 rotation=90)));
-    Modelica.Fluid.Sources.MassFlowSource_T boundary3(nPorts=1, redeclare package Medium = SFR_Stirling.Media.Sodium.ConstantPropertyLiquidSodium, m_flow=308.4, T(displayUnit="degC")=703.15) 
+    Modelica.Fluid.Sources.MassFlowSource_T boundary3(nPorts=1, redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.ConstantPropertyLiquidSodium, m_flow=308.4, T(displayUnit="degC")=703.15) 
       annotation (Placement(transformation(origin={342.01113,-59.991},
 extent={{10,-10},{-10,10}})));
-    Modelica.Fluid.Sources.Boundary_pT boundary2(nPorts=1, redeclare package Medium = SFR_Stirling.Media.Sodium.ConstantPropertyLiquidSodium, T=803.15, p=100000) 
+    Modelica.Fluid.Sources.Boundary_pT boundary2(nPorts=1, redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.ConstantPropertyLiquidSodium, T=803.15, p=100000) 
       annotation (Placement(transformation(origin={332.01113,66.009},
 extent={{10,-10},{-10,10}})));
     equation

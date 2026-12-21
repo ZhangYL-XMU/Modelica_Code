@@ -7,9 +7,9 @@ partial model PartialRadialWall
   import Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a;
   import Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_b;
 
-  //========= 壁材（可替换包，零外部依赖） =========
-  replaceable package Material = SFR_Stirling.Thermal.Wall.Materials.Steel316_IAEA
-    constrainedby SFR_Stirling.Thermal.Wall.Materials.PartialWallMaterial
+  //========= 壁材（可替换固体物性包） =========
+  replaceable package Material = SFR_Stirling.Media.Solids.Steel316_IAEA
+    constrainedby SFR_Stirling.Media.Solids.PartialWallMaterial
     "壁材物性包（默认 IAEA-THPH 2008 AISI 316；可换 Steel316L / Steel316L_NIST / SS304_TRACE / HT9 / Tabulated）"
     annotation(choicesAllMatching=true, Dialog(tab="材料"));
 

@@ -1,34 +1,35 @@
+within SFR_Stirling.Structure.Closed.v2;
 model flowDown
   annotation(__MWORKS(version="26.6.0",ContinueSimConfig(SaveContinueFile="false",SaveBeforeStop="false",NumberBeforeStop=1,FixedContinueInterval="false",ContinueIntervalLength=7.2,ContinueTimeVector)),Diagram(coordinateSystem(extent={{-100,-100},{100,100}},
 grid={2,2})),experiment(Algorithm=Dassl,InlineIntegrator=false,InlineStepSize=false,Interval=0.1,StartTime=0,StopTime=3600,StoreEventValue=0,Tolerance=0.0001));
-  Fluid.Vessels.SpecifiedResistance resistance_shield(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, R=6400 "屏蔽+反射等温流道 0.5 kg/s(2026-08-31新HE1重配流: 0.44@7280→0.5@6400, m=3200/R)") 
+  Fluid.Vessels.SpecifiedResistance resistance_shield(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, R=6400 "屏蔽+反射等温流道 0.5 kg/s(2026-08-31新HE1重配流: 0.44@7280→0.5@6400, m=3200/R)") 
     annotation (Placement(transformation(origin={-62.2556,-32.5},
 extent={{-10,-10},{10,10}},
 rotation=90)));
-  Fluid.Pipes.pipe outerCore_out(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, N=2, n_pipe=114, L_total=0.15, Dh=0.0415, height_ab=-0.15, initFromEnthalpy=true, h_start=656775, wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.DynamicFreeInitial, m_flow_start=1.907 "单管217.4/114") 
+  Fluid.Pipes.pipe outerCore_out(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, N=2, n_pipe=114, L_total=0.15, Dh=0.0415, height_ab=-0.15, initFromEnthalpy=true, h_start=656775, wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.DynamicFreeInitial, m_flow_start=1.907 "单管217.4/114") 
     annotation (Placement(transformation(origin={-134.256,53.5},
 extent={{-10,-10},{10,10}},
 rotation=90)));
-  Fluid.Pipes.pipe outerCore(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, N=11, n_pipe=114, L_total=1.1, L_heat=1.1, Dh=0.0415, height_ab=-1.1, initFromEnthalpy=true, h_start=607863 "无PID自稳试验: 中芯初值=额定767.18K; h=cp*(T-298.15)", wallHeatTransfer=true, momentumDynamics=Modelica.Fluid.Types.Dynamics.DynamicFreeInitial, m_flow_start=1.907 "单管217.4/114", redeclare model HeatTransfer = Fluid.Pipes.BaseClasses.HeatTransfer.core) 
+  Fluid.Pipes.pipe outerCore(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, N=11, n_pipe=114, L_total=1.1, L_heat=1.1, Dh=0.0415, height_ab=-1.1, initFromEnthalpy=true, h_start=607863 "无PID自稳试验: 中芯初值=额定767.18K; h=cp*(T-298.15)", wallHeatTransfer=true, momentumDynamics=Modelica.Fluid.Types.Dynamics.DynamicFreeInitial, m_flow_start=1.907 "单管217.4/114", redeclare model HeatTransfer = Fluid.Pipes.BaseClasses.HeatTransfer.core) 
     annotation (Placement(transformation(origin={-134.256,29.5},
 extent={{-10,-10},{10,10}},
 rotation=90)));
-  Fluid.Pipes.pipe outerCore_in(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, N=2, n_pipe=114, L_total=0.25, Dh=0.0415, height_ab=-0.25, initFromEnthalpy=true, h_start=519165, wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.DynamicFreeInitial, m_flow_start=1.907 "单管217.4/114") 
+  Fluid.Pipes.pipe outerCore_in(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, N=2, n_pipe=114, L_total=0.25, Dh=0.0415, height_ab=-0.25, initFromEnthalpy=true, h_start=519165, wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.DynamicFreeInitial, m_flow_start=1.907 "单管217.4/114") 
     annotation (Placement(transformation(origin={-134.256,5.5},
 extent={{-10,-10},{10,10}},
 rotation=90)));
   Modelica.Blocks.Sources.RealExpression realExpression3[10] (y=pointKinetics.Q_total * 0.7763 / 10 "outer 77.63% (2026-09-01 cal)") 
     annotation (Placement(transformation(origin={-185.25,60.491},
 extent={{-10,-10},{10,10}})));
-  Fluid.Pipes.pipe innerCore(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, N=11, n_pipe=37, L_total=1.1, L_heat=1.1, Dh=0.0415, height_ab=-1.1, initFromEnthalpy=true, h_start=607863 "无PID自稳试验: 中芯初值=额定767.18K; h=cp*(T-298.15)", wallHeatTransfer=true, momentumDynamics=Modelica.Fluid.Types.Dynamics.DynamicFreeInitial, m_flow_start=1.695 "单管62.7/37", redeclare model HeatTransfer = Fluid.Pipes.BaseClasses.HeatTransfer.core) 
+  Fluid.Pipes.pipe innerCore(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, N=11, n_pipe=37, L_total=1.1, L_heat=1.1, Dh=0.0415, height_ab=-1.1, initFromEnthalpy=true, h_start=607863 "无PID自稳试验: 中芯初值=额定767.18K; h=cp*(T-298.15)", wallHeatTransfer=true, momentumDynamics=Modelica.Fluid.Types.Dynamics.DynamicFreeInitial, m_flow_start=1.695 "单管62.7/37", redeclare model HeatTransfer = Fluid.Pipes.BaseClasses.HeatTransfer.core) 
     annotation (Placement(transformation(origin={-220.256,29.5},
 extent={{-10,-10},{10,10}},
 rotation=90)));
-  Fluid.Pipes.pipe innerCore_in(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, N=2, n_pipe=37, L_total=0.25, Dh=0.0415, height_ab=-0.25, initFromEnthalpy=true, h_start=519165, wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.DynamicFreeInitial, m_flow_start=1.695 "单管62.7/37") 
+  Fluid.Pipes.pipe innerCore_in(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, N=2, n_pipe=37, L_total=0.25, Dh=0.0415, height_ab=-0.25, initFromEnthalpy=true, h_start=519165, wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.DynamicFreeInitial, m_flow_start=1.695 "单管62.7/37") 
     annotation (Placement(transformation(origin={-220.256,5.5},
 extent={{-10,-10},{10,10}},
 rotation=90)));
-  Fluid.Pipes.pipe shieldReflector(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, N=2, n_pipe=54, L_total=1.5, Dh=0.0415, height_ab=-1.5, initFromEnthalpy=true, h_start=519165, wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.DynamicFreeInitial, m_flow_start=0.00926 "单管0.5/54") 
+  Fluid.Pipes.pipe shieldReflector(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, N=2, n_pipe=54, L_total=1.5, Dh=0.0415, height_ab=-1.5, initFromEnthalpy=true, h_start=519165, wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.DynamicFreeInitial, m_flow_start=0.00926 "单管0.5/54") 
     annotation (Placement(transformation(origin={-62.2736,29.5},
 extent={{-10,-10},{10,10}},
 rotation=90)));
@@ -36,13 +37,13 @@ rotation=90)));
     annotation (Placement(transformation(origin={115.756,37.509},
 extent={{10,10},{-10,-10}},
 rotation=90)));
-  Fluid.Vessels.SpecifiedResistance resistance_toBoundary(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, R=0.1) 
+  Fluid.Vessels.SpecifiedResistance resistance_toBoundary(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, R=0.1) 
     annotation (Placement(transformation(origin={31.7444,153.5},
 extent={{-10,-10},{10,10}})));
-  Fluid.Vessels.ExpansionTank expansionTank(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, A=1, V0=0.001, level_start=1, h_start=656775 "热段550℃", p_start=100000.0) 
+  Fluid.Vessels.ExpansionTank expansionTank(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, A=1, V0=0.001, level_start=1, h_start=656775 "热段550℃", p_start=100000.0) 
     annotation (Placement(transformation(origin={13.7444,189.5},
 extent={{-10,-10},{10,10}})));
-  Fluid.Pipes.pipe pipe_static1(N=5, redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, L_total=10, Dh=0.30, initFromEnthalpy=true, h_start=656775 "热段550℃", wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.SteadyState) 
+  Fluid.Pipes.pipe pipe_static1(N=5, redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, L_total=10, Dh=0.30, initFromEnthalpy=true, h_start=656775 "热段550℃", wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.SteadyState) 
     annotation (Placement(transformation(origin={-17.256,127.5},
 extent={{-10,-10},{10,10}})));
   Modelica.Blocks.Sources.RealExpression realExpression4(y=innerCore.T_wall[6] * 0.2237 + outerCore.T_wall[6] * 0.7763 "fuel eff. T: 份额加权管道壁温(09-06 无PID标定口径; 原 tubeWall 组件已不存在)") 
@@ -62,38 +63,38 @@ extent={{10,-10},{-10,10}})));
   Nuclear.PointKinetics pointKinetics(Teffref_fuel=863.2 "燃料参考=额定份额加权管道壁温K(2026-09-06 标定)", Teffref_coolant(displayUnit="degC")=768.29 "冷却剂参考(2026-09-06 标定; 原768.15为旧口径)参考=额定堆芯平均温度(440+550)/2=495℃=768.15K(尹凯论文口径); 初始冷却剂反馈=0, 功率不跌落") 
     annotation (Placement(transformation(origin={-301.25,79.5},
 extent={{-18,-20.5},{18,20.5}})));
-  Fluid.Vessels.MixingVolume volume1(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, nPorts_a=1, nPorts_b=3, V=10, h_start=519165 "下腔室440℃") 
+  Fluid.Vessels.MixingVolume volume1(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, nPorts_a=1, nPorts_b=3, V=10, h_start=519165 "下腔室440℃") 
     annotation (Placement(transformation(origin={-134.256,-90.5},
 extent={{-10,-10},{10,10}},
 rotation=90)));
-  Fluid.Vessels.MixingVolume volume(nPorts_a=3, nPorts_b=1, V=10, h_start=656775 "上腔室550℃", redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium) 
+  Fluid.Vessels.MixingVolume volume(nPorts_a=3, nPorts_b=1, V=10, h_start=656775 "上腔室550℃", redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium) 
     annotation (Placement(transformation(origin={-134.256,105.5},
 extent={{-10,-10},{10,10}},
 rotation=90)));
-  Fluid.Pipes.pipe pipe_static2(N=5, redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, L_total=10, Dh=0.30, initFromEnthalpy=true, h_start=519165 "冷段440℃", wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.SteadyState) 
+  Fluid.Pipes.pipe pipe_static2(N=5, redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, L_total=10, Dh=0.30, initFromEnthalpy=true, h_start=519165 "冷段440℃", wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.SteadyState) 
     annotation (Placement(transformation(origin={-36.256,-96.5},
 extent={{10,-10},{-10,10}})));
-  TRANSFORM.Fluid.Machines.Pump_SimpleMassFlow pump1(m_flow_nominal=280.6, redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, use_input=true) 
+  TRANSFORM.Fluid.Machines.Pump_SimpleMassFlow pump1(m_flow_nominal=280.6, redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, use_input=true) 
     annotation (Placement(transformation(origin={9.74444,-96.518},
 extent={{10,-10},{-10,10}})));
-  Fluid.Vessels.SpecifiedResistance resistance_outer(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, R=4.20 "外堆芯 217.4 kg/s(2026-08-31新HE1重配流)") 
+  Fluid.Vessels.SpecifiedResistance resistance_outer(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, R=4.20 "外堆芯 217.4 kg/s(2026-08-31新HE1重配流)") 
     annotation (Placement(transformation(origin={-134.256,-32.5},
 extent={{-10,-10},{10,10}},
 rotation=90)));
-  Fluid.Pipes.pipe Engine_pipe(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, N=5, L_total=5, h_start=589680 "引擎入口~480℃剖面初值", m_flow_start=100) 
+  Fluid.Pipes.pipe Engine_pipe(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, N=5, L_total=5, h_start=589680 "引擎入口~480℃剖面初值", m_flow_start=100) 
     annotation (Placement(transformation(origin={229.75,16},
 extent={{-10,10},{10,-10}})));
   Modelica.Thermal.HeatTransfer.Sources.PrescribedHeatFlow prescribedHeatFlow 
     annotation (Placement(transformation(origin={229.75,-8},
 extent={{-10,-10},{10,10}},
 rotation=90)));
-  Fluid.Vessels.MixingVolume volumeTube(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, nPorts_a=1, nPorts_b=1, V=1, h_start=654480 "HE1出口530℃(设计剖面初值)") 
+  Fluid.Vessels.MixingVolume volumeTube(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, nPorts_a=1, nPorts_b=1, V=1, h_start=654480 "HE1出口530℃(设计剖面初值)") 
     annotation(Placement(transformation(origin={182.75,16},
 extent={{-10,-10},{10,10}})));
-  Fluid.Vessels.ExpansionTank expansionTank1(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, A=1, V0=0.001, level_start=1, h_start=506655, p_start=100000.0) 
+  Fluid.Vessels.ExpansionTank expansionTank1(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, A=1, V0=0.001, level_start=1, h_start=506655, p_start=100000.0) 
     annotation(Placement(transformation(origin={196.75,138},
 extent={{-10,-10},{10,10}})));
-  Fluid.Vessels.SpecifiedResistance resistance_toExpTank(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, R=0.1) 
+  Fluid.Vessels.SpecifiedResistance resistance_toExpTank(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, R=0.1) 
     annotation(Placement(transformation(origin={222.75,114},
 extent={{10,-10},{-10,10}})));
   Modelica.Blocks.Sources.Constant constCR(k=0) "无PID：控制棒反应性恒为0（自稳验证）" 
@@ -118,7 +119,7 @@ extent={{-10,-10},{10,10}})));
   Modelica.Blocks.Sources.RealExpression realExpression5(y=Engine_pipe.T[1]) 
     annotation (Placement(transformation(origin={256.25,-34.76},
 extent={{-10,-10},{10,10}})));
-  TRANSFORM.Fluid.Machines.Pump_SimpleMassFlow pump2(m_flow_nominal=308.4, redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, use_input=true) 
+  TRANSFORM.Fluid.Machines.Pump_SimpleMassFlow pump2(m_flow_nominal=308.4, redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, use_input=true) 
     annotation (Placement(transformation(origin={178.75,88},
 extent={{10,-10},{-10,10}})));
   Modelica.Blocks.Sources.Ramp ramp1(offset=308.4, startTime=1200, duration=60, height=-92.52) 
@@ -127,7 +128,7 @@ extent={{-10,-10},{10,10}})));
   Modelica.Blocks.Sources.Ramp ramp(offset=280.6, startTime=1200, duration=60, height=-84.18) 
     annotation (Placement(transformation(origin={-17.256,-53.509},
 extent={{-10,-10},{10,10}})));
-  Fluid.Pipes.pipe innerCore_out(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, N=2, n_pipe=37, L_total=0.15, Dh=0.0415, height_ab=-0.15, initFromEnthalpy=true, h_start=656775, wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.DynamicFreeInitial, m_flow_start=1.695 "单管62.7/37") 
+  Fluid.Pipes.pipe innerCore_out(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, N=2, n_pipe=37, L_total=0.15, Dh=0.0415, height_ab=-0.15, initFromEnthalpy=true, h_start=656775, wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.DynamicFreeInitial, m_flow_start=1.695 "单管62.7/37") 
     annotation (Placement(transformation(origin={-220.256,53.5},
 extent={{-10,-10},{10,10}},
 rotation=90)));
@@ -140,7 +141,7 @@ extent={{-6,-6},{6,6}})));
   Modelica.Thermal.HeatTransfer.Sources.PrescribedHeatFlow prescribedHeatFlow_inner[10] 
     annotation (Placement(transformation(origin={-245.25,29.5},
 extent={{-6,-6},{6,6}})));
-  Fluid.Vessels.SpecifiedResistance resistance_inner(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, R=22.1 "内堆芯 62.7 kg/s(2026-08-31新HE1重配流: 63.9→64.5→收紧)") 
+  Fluid.Vessels.SpecifiedResistance resistance_inner(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, R=22.1 "内堆芯 62.7 kg/s(2026-08-31新HE1重配流: 63.9→64.5→收紧)") 
     annotation (Placement(transformation(origin={-220.237,-32.5},
 extent={{-10,-10},{10,10}},
 rotation=90)));

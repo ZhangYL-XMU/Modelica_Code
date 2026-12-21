@@ -1,3 +1,4 @@
+within SFR_Stirling.Structure.SecondLoop;
 model v1
   annotation(__MWORKS(version="26.6.0",ContinueSimConfig(SaveContinueFile="false",SaveBeforeStop="false",NumberBeforeStop=1,FixedContinueInterval="false",ContinueIntervalLength=0.6,ContinueTimeVector)),Diagram(coordinateSystem(extent={{-100,-100},{100,100}},
 grid={2,2})),experiment(Algorithm=Dassl,InlineIntegrator=false,InlineStepSize=false,Interval=0.01,StartTime=0,StopTime=3600,StoreEventValue=0,Tolerance=0.0001));
@@ -33,10 +34,10 @@ extent={{-10,-10},{10,10}})));
     annotation (Placement(transformation(origin={-1.25,64.122},
 extent={{-10,-10},{10,10}},
 rotation=90)));
-  Fluid.Pipes.pipe Engine_pipe(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, N=5, L_total=0.5, m_flow_start=100, n_pipe=3200, Dh=0.004, CF_HeatTransfer=6, initFromEnthalpy=false, T_start=803.15, T_wall_start=803.15) 
+  Fluid.Pipes.pipe Engine_pipe(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, N=5, L_total=0.5, m_flow_start=100, n_pipe=3200, Dh=0.004, CF_HeatTransfer=6, initFromEnthalpy=false, T_start=803.15, T_wall_start=803.15) 
     annotation (Placement(transformation(origin={-1.25,91.031},
 extent={{-10,10},{10,-10}})));
-  SFR_Stirling.Stirling.DoubleActing.DA_Engine_v3 Engine(U_h=2.0e4, U_c=4.5e5, U_reg=2.0e6, heff_Na=1.5140, heff_water=1.0) 
+  SFR_Stirling.Stirling.StirlingEngine.DA_Engine Engine(U_h=2.0e4, U_c=4.5e5, U_reg=2.0e6, heff_Na=1.5140, heff_water=1.0) 
     annotation (Placement(transformation(origin={6,-14},
 extent={{-30.75,-28.9},{30.75,28.9}})));
   Modelica.Mechanics.MultiBody.Joints.Revolute revolute(useAxisFlange=true, n(
@@ -56,23 +57,23 @@ extent={{10,-10},{-10,10}})));
     annotation (Placement(transformation(origin={-180,114},
 extent={{10,10},{-10,-10}},
 rotation=90)));
-  TRANSFORM.Fluid.Machines.Pump_SimpleMassFlow pump2(m_flow_nominal=308.4, redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, use_input=false) 
+  TRANSFORM.Fluid.Machines.Pump_SimpleMassFlow pump2(m_flow_nominal=308.4, redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, use_input=false) 
     annotation (Placement(transformation(origin={-71.25,163.049},
 extent={{10,-10},{-10,10}})));
-  Fluid.Vessels.SpecifiedResistance resistance_toExpTank(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, R=0.1) 
+  Fluid.Vessels.SpecifiedResistance resistance_toExpTank(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, R=0.1) 
     annotation(Placement(transformation(origin={33.509,183.049},
 extent={{10,-10},{-10,10}},
 rotation=-90)));
-  Fluid.Vessels.ExpansionTank expansionTank1(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, A=1, V0=0.001, level_start=1, h_start=506655, p_start=100000.0) 
+  Fluid.Vessels.ExpansionTank expansionTank1(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, A=1, V0=0.001, level_start=1, h_start=506655, p_start=100000.0) 
     annotation(Placement(transformation(origin={33.509,217.049},
 extent={{-10,-10},{10,10}})));
-  Fluid.Vessels.MixingVolume volumeTube(redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, nPorts_a=1, nPorts_b=1, V=1, h_start=654480 "HE1出口530℃(设计剖面初值)") 
+  Fluid.Vessels.MixingVolume volumeTube(redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, nPorts_a=1, nPorts_b=1, V=1, h_start=654480 "HE1出口530℃(设计剖面初值)") 
     annotation(Placement(transformation(origin={-67.25,91.049},
 extent={{-10,-10},{10,10}})));
-  Modelica.Fluid.Sources.MassFlowSource_T boundary1(nPorts=1,redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium,m_flow=280.6,T=273.15 +550) 
+  Modelica.Fluid.Sources.MassFlowSource_T boundary1(nPorts=1,redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium,m_flow=280.6,T=273.15 +550) 
     annotation (Placement(transformation(origin={-218.25,152},
 extent={{-10,-10},{10,10}})));
-  Modelica.Fluid.Sources.Boundary_ph boundary3(nPorts=1, redeclare package Medium = Media.Sodium.ConstantPropertyLiquidSodium, p=100000, h=506655) 
+  Modelica.Fluid.Sources.Boundary_ph boundary3(nPorts=1, redeclare package Medium = Media.Fluids.Sodium.ConstantPropertyLiquidSodium, p=100000, h=506655) 
     annotation(Placement(transformation(origin={-218.25,91.031},
 extent={{10,-10},{-10,10}},
 rotation=-180)));

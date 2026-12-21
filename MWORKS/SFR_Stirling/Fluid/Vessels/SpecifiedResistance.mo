@@ -1,5 +1,5 @@
 within SFR_Stirling.Fluid.Vessels;
-model SpecifiedResistance "固定水力阻力（移植自 TRANSFORM.Fluid.FittingsAndResistances.SpecifiedResistance，纯 MSL 端口）"
+model SpecifiedResistance "固定水力阻力"
   import SI = Modelica.SIunits;
   replaceable package Medium = Modelica.Media.Interfaces.PartialMedium annotation(choicesAllMatching=true);
   Modelica.Fluid.Interfaces.FluidPort_a port_a(redeclare package Medium = Medium) "入口" annotation(Placement(transformation(extent={{-110,-10},{-90,10}})));
