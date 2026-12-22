@@ -1,6 +1,6 @@
 within SFR_Stirling.Thermal.HeatExchange.Tests;
 model test_IHX_Transient
-  "中间热交换器瞬态验证台"
+  "IHX瞬态单测"
   import SI = Modelica.Units.SI;
   import Modelica.Fluid.Types.Dynamics;
   annotation(__MWORKS(version="26.1.3"),
@@ -19,24 +19,23 @@ model test_IHX_Transient
 </html>"));
 
   //========= 可替换介质 / 壁材 =========
-  replaceable package Medium_shell = SFR_Stirling.Media.Fluids.Sodium.Sodium
-    constrainedby Modelica.Media.Interfaces.PartialMedium "壳侧介质（默认变物性钠）"
+  replaceable package Medium_shell = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA
+    constrainedby Modelica.Media.Interfaces.PartialMedium "壳侧介质（默认新版变物性液态钠 Sodium_IAEA）"
     annotation(choicesAllMatching=true);
-  replaceable package Medium_tube = SFR_Stirling.Media.Fluids.Sodium.Sodium
-    constrainedby Modelica.Media.Interfaces.PartialMedium "管侧介质（默认变物性钠）"
+  replaceable package Medium_tube = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA
+    constrainedby Modelica.Media.Interfaces.PartialMedium "管侧介质（默认新版变物性液态钠 Sodium_IAEA）"
     annotation(choicesAllMatching=true);
   replaceable package WallMaterial = SFR_Stirling.Media.Solids.Steel316_IAEA
     constrainedby SFR_Stirling.Media.Solids.PartialWallMaterial "壁材包"
     annotation(choicesAllMatching=true);
-  replaceable model Channel = SFR_Stirling.Thermal.HeatExchange.Channels.LegacyPipeChannel
-    constrainedby SFR_Stirling.Thermal.HeatExchange.Channels.PartialIHXChannel "两侧流体通道（默认旧 pipe 适配 LegacyPipeChannel；redeclare 为 UpwindPipeChannel 即一阶迎风对照）"
-    annotation(choicesAllMatching=true);
 
   //========= 可覆盖参数 =========
-  parameter Integer N(min=2) = 20 "每侧节点数";
+  parameter Integer N(min=2) = 40 "每侧节点数（体心数 Nw=N-1，一阶迎风默认 40）";
   parameter Integer nR(min=1) = 1 "壁面径向节点数";
-  parameter SI.Length L_total(min=1e-6) = 4.65 "有效换热管长（方案 A 标定 4.65 m；回归表 4 概念尺寸可设 2.0）[m]";
-  parameter Boolean useFluidProfileInit = false "流体沿轴线性初温剖面初始化（仅迎风通道生效）";
+  parameter SI.Length L_total(min=1e-6) = 4.65 "有效换热管长（默认 4.65 m；短管对照可设 2.0 m）[m]";
+  parameter SI.Length height_ab_shell = 0.0 "壳侧高差 z_in - z_out [m]（>0 自上而下；默认 0.0）";
+  parameter SI.Length height_ab_tube = if counterCurrent then -height_ab_shell else height_ab_shell "管侧高差 z_in - z_out [m]（逆流默认取反，可手动覆盖）";
+  parameter Boolean useFluidProfileInit = true "流体沿轴线性初温剖面初始化（默认开启）";
   parameter Boolean deductDowncomer = true "扣除中心下降管";
   parameter Boolean correctShellArea = true "壳侧面积折算";
   parameter Real CF_HeatTransfer = 1.0 "换热标定乘子";
@@ -45,7 +44,7 @@ model test_IHX_Transient
   parameter Boolean useHomotopy = false "壁面同伦初始化";
   parameter Boolean useConstantProperties = false "壁面常物性";
   parameter Dynamics energyDynamics = Dynamics.FixedInitial "壁面能量方程形式";
-  parameter Dynamics energyDynamics_fluid = Dynamics.FixedInitial "流体通道能量方程形式（仅 UpwindPipeChannel 生效）";
+  parameter Dynamics energyDynamics_fluid = Dynamics.FixedInitial "流体通道能量方程形式";
   parameter SI.MassFlowRate m_flow_shell = 280.6 "壳侧额定总质量流量 [kg/s]";
   parameter SI.MassFlowRate m_flow_tube = 308.4 "管侧额定总质量流量 [kg/s]";
   parameter SI.Temperature T_shell_in = 823.15 "壳侧额定入口温度（550℃）[K]";
@@ -68,12 +67,12 @@ model test_IHX_Transient
     redeclare package Medium_shell = Medium_shell,
     redeclare package Medium_tube = Medium_tube,
     redeclare package WallMaterial = WallMaterial,
-    redeclare model Channel_shell = Channel,
-    redeclare model Channel_tube = Channel,
     useFluidProfileInit=useFluidProfileInit,
     N=N,
     nR=nR,
     L_total=L_total,
+    height_ab_shell=height_ab_shell,
+    height_ab_tube=height_ab_tube,
     deductDowncomer=deductDowncomer,
     correctShellArea=correctShellArea,
     CF_HeatTransfer=CF_HeatTransfer,

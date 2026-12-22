@@ -1,6 +1,6 @@
 within SFR_Stirling.Fluid.Pipes;
 model pipe_upwind
-  "一阶迎风体心有限体积液态金属管道：Nw=N-1 个体心控制体、支持双向流 semiLinear/inStream、按 Medium.ThermoStates 自动分支适配全钠工质、去 der(rho) 动态动量防 6180、零 TY/外部依赖"
+  "一阶迎风管道"
   import SI = Modelica.Units.SI;
   import Modelica.Constants;
   import Modelica.Fluid.Types.Dynamics;
@@ -9,38 +9,38 @@ model pipe_upwind
   //===========================================================================
   // 介质与状态变量自动分支
   //===========================================================================
-  replaceable package Medium = Modelica.Media.Interfaces.PartialMedium
+  replaceable package Medium = Modelica.Media.Interfaces.PartialMedium 
     annotation(choicesAllMatching = true);
 
   final parameter Boolean use_h_state =
-    (Medium.ThermoStates == IndependentVariables.ph or
+    (Medium.ThermoStates == IndependentVariables.ph or 
      Medium.ThermoStates == IndependentVariables.phX)
     "true=压焓介质(如 Sodium)以 h 为状态并调 setState_phX；false=温压/单温介质(如 CPLS/Sodium_table)以 T 为状态并调 setState_pTX";
 
   //===========================================================================
   // 几何参数（默认向后兼容圆管口径，支持独立覆盖 A_cross 与 P_heat 解耦非圆/壳侧几何）
   //===========================================================================
-  parameter Integer N(min = 2) = 2 "流体端面数（体心控制体数 Nw = N - 1）"
+  parameter Integer N(min = 2) = 2 "流体端面数（体心控制体数 Nw = N - 1）" 
     annotation(Dialog(group = "几何参数"));
   final parameter Integer Nw = N - 1 "体心控制体数量";
-  parameter Integer n_pipe(min = 1) = 1 "并联管数量"
+  parameter Integer n_pipe(min = 1) = 1 "并联管数量" 
     annotation(Dialog(group = "几何参数"));
   final parameter Integer[Nw] n_channels(each min = 1) = fill(n_pipe, Nw) "各段并联管数量";
-  parameter SI.Length L_total(min = 1e-6) = 10.0 "管道总长 [m]"
+  parameter SI.Length L_total(min = 1e-6) = 10.0 "管道总长 [m]" 
     annotation(Dialog(group = "几何参数"));
-  parameter SI.Length L_heat(min = 0.0) = L_total "有效加热段长度 [m]"
+  parameter SI.Length L_heat(min = 0.0) = L_total "有效加热段长度 [m]" 
     annotation(Dialog(group = "几何参数"));
-  parameter SI.Length Dh(min = 1e-6) = 0.05 "单管道水力直径 [m]"
+  parameter SI.Length Dh(min = 1e-6) = 0.05 "单管道水力直径 [m]" 
     annotation(Dialog(group = "几何参数"));
   parameter SI.Area A_cross(min = 1e-12) = Constants.pi * Dh ^ 2 / 4.0
-    "单管道横截面积（默认圆管 pi*Dh^2/4；壳侧等非圆通道可独立覆盖）[m2]"
+    "单管道横截面积（默认圆管 pi*Dh^2/4；壳侧等非圆通道可独立覆盖）[m2]" 
     annotation(Dialog(group = "几何参数"));
   parameter SI.Length P_heat(min = 0.0) = Constants.pi * Dh
-    "单通道有效换热周长（默认圆管 pi*Dh；壳侧等非圆通道可独立覆盖）[m]"
+    "单通道有效换热周长（默认圆管 pi*Dh；壳侧等非圆通道可独立覆盖）[m]" 
     annotation(Dialog(group = "几何参数"));
-  parameter SI.Length height_ab = 0.0 "高度差 (z_a - z_b) [m]（>0 表示 portA 高于 portB，正向流向下）"
+  parameter SI.Length height_ab = 0.0 "高度差 (z_a - z_b) [m]（>0 表示 portA 高于 portB，正向流向下）" 
     annotation(Dialog(group = "几何参数"));
-  parameter SI.Length roughness(min = 0.0) = 2.5e-5 "管壁绝对粗糙度 [m]（光滑不锈钢管典型值 2.5e-5）"
+  parameter SI.Length roughness(min = 0.0) = 2.5e-5 "管壁绝对粗糙度 [m]（光滑不锈钢管典型值 2.5e-5）" 
     annotation(Dialog(group = "几何参数"));
 
   final parameter SI.PerUnit e = roughness / Dh "相对粗糙度 [-]";
@@ -57,60 +57,60 @@ model pipe_upwind
   //===========================================================================
   // 物理模型与动态选项
   //===========================================================================
-  parameter Boolean wallHeatTransfer = true "是否考虑壁面换热"
+  parameter Boolean wallHeatTransfer = true "是否考虑壁面换热" 
     annotation(Dialog(group = "壁面传热"));
-  parameter Real CF_HeatTransfer(min = 0.0) = 1.0 "换热系数修正乘子 [-]"
+  parameter Real CF_HeatTransfer(min = 0.0) = 1.0 "换热系数修正乘子 [-]" 
     annotation(Dialog(group = "壁面传热", enable = wallHeatTransfer));
-  parameter Real CF_PressureLoss(min = 0.0) = 1.0 "摩擦压降修正系数 [-]"
+  parameter Real CF_PressureLoss(min = 0.0) = 1.0 "摩擦压降修正系数 [-]" 
     annotation(Dialog(group = "流阻模型"));
   parameter Boolean useSmoothWeishach = true
-    "true=使用 Re∈[2000,3000] 平滑过渡 WeishachSmooth；false=原 Weishach"
+    "true=使用 Re∈[2000,3000] 平滑过渡 WeishachSmooth；false=原 Weishach" 
     annotation(Dialog(group = "流阻模型"));
   parameter Boolean allowFlowReversal = true
-    "true=支持双向流/倒流（semiLinear + inStream）；false=纯正向流轻量化"
+    "true=支持双向流/倒流（semiLinear + inStream）；false=纯正向流轻量化" 
     annotation(Dialog(group = "离散与流向"));
   parameter Dynamics momentumDynamics = Dynamics.SteadyState
-    "动量方程形式（默认 SteadyState=Index-1 稳态压降；动态模式采用去 der(rho) 的 L/A*der(m_flow_avg)）"
+    "动量方程形式（默认 SteadyState=Index-1 稳态压降；动态模式采用去 der(rho) 的 L/A*der(m_flow_avg)）" 
     annotation(Dialog(tab = "动态"));
   parameter Dynamics energyDynamics = Dynamics.FixedInitial
-    "能量方程动态形式（默认 FixedInitial；可选 DynamicFreeInitial/SteadyStateInitial/SteadyState）"
+    "能量方程动态形式（默认 FixedInitial；可选 DynamicFreeInitial/SteadyStateInitial/SteadyState）" 
     annotation(Dialog(tab = "动态"));
   parameter Dynamics massDynamics =
     if momentumDynamics == Dynamics.SteadyState then energyDynamics else Dynamics.SteadyState
-    "质量方程动态形式（Index-1 保护：稳态动量时跟随 energyDynamics 保留热膨胀贮存；动态动量时默认 SteadyState 切断 der(m_flow_avg)->der(der(rho))->der(mu) 二阶导数链防 6180）"
+    "质量方程动态形式（Index-1 保护：稳态动量时跟随 energyDynamics 保留热膨胀贮存；动态动量时默认 SteadyState 切断 der(m_flow_avg)->der(der(rho))->der(mu) 二阶导数链防 6180）" 
     annotation(Dialog(tab = "动态"));
 
   //===========================================================================
   // 初始化参数（默认 T_start=750 K，覆盖 3 种液态钠介质有效温区）
   //===========================================================================
-  parameter SI.Pressure p_start = 1e5 "初始压力 [Pa]"
+  parameter SI.Pressure p_start = 1e5 "初始压力 [Pa]" 
     annotation(Dialog(tab = "初始化", group = "压力"));
-  parameter Boolean initFromEnthalpy = false "true=使用比焓初始化；false=使用温度初始化"
+  parameter Boolean initFromEnthalpy = false "true=使用比焓初始化；false=使用温度初始化" 
     annotation(Dialog(tab = "初始化", group = "能量"));
-  parameter SI.Temperature T_start = 750.0 "流体初始温度（默认 750 K，覆盖 Sodium/CPLS/Sodium_table）[K]"
+  parameter SI.Temperature T_start = 750.0 "流体初始温度（默认 750 K，覆盖 Sodium/CPLS/Sodium_table）[K]" 
     annotation(Dialog(enable = not initFromEnthalpy, tab = "初始化", group = "能量"));
   parameter SI.SpecificEnthalpy h_start =
     Medium.specificEnthalpy_pTX(p_start, T_start, Medium.reference_X)
-    "流体初始比焓 [J/kg]"
+    "流体初始比焓 [J/kg]" 
     annotation(Dialog(enable = initFromEnthalpy, tab = "初始化", group = "能量"));
-  parameter Boolean useInitialProfile = false "true=使用沿轴初值向量 T_start_vec/h_start_vec"
+  parameter Boolean useInitialProfile = false "true=使用沿轴初值向量 T_start_vec/h_start_vec" 
     annotation(Dialog(tab = "初始化", group = "沿轴剖面"));
-  parameter SI.Temperature[Nw] T_start_vec = fill(T_start, Nw) "沿轴初始温度剖面 [K]"
+  parameter SI.Temperature[Nw] T_start_vec = fill(T_start, Nw) "沿轴初始温度剖面 [K]" 
     annotation(Dialog(enable = useInitialProfile and not initFromEnthalpy, tab = "初始化", group = "沿轴剖面"));
-  parameter SI.SpecificEnthalpy[Nw] h_start_vec = fill(h_start, Nw) "沿轴初始比焓剖面 [J/kg]"
+  parameter SI.SpecificEnthalpy[Nw] h_start_vec = fill(h_start, Nw) "沿轴初始比焓剖面 [J/kg]" 
     annotation(Dialog(enable = useInitialProfile and initFromEnthalpy, tab = "初始化", group = "沿轴剖面"));
-  parameter SI.Temperature T_wall_start = T_start "壁面初始温度猜测值 [K]"
+  parameter SI.Temperature T_wall_start = T_start "壁面初始温度猜测值 [K]" 
     annotation(Dialog(tab = "初始化", group = "壁面"));
-  parameter SI.MassFlowRate m_flow_start = 0.1 "单管初始质量流量猜测值（不施加硬初始约束）[kg/s]"
+  parameter SI.MassFlowRate m_flow_start = 0.1 "单管初始质量流量猜测值（不施加硬初始约束）[kg/s]" 
     annotation(Dialog(tab = "初始化", group = "质量流量"));
-  parameter SI.MassFraction[Medium.nXi] X_start = Medium.reference_X[1:Medium.nXi] "初始组分（纯物质 nXi=0 切片安全）"
+  parameter SI.MassFraction[Medium.nXi] X_start = Medium.reference_X[1:Medium.nXi] "初始组分（纯物质 nXi=0 切片安全）" 
     annotation(Dialog(tab = "初始化", group = "组分"));
 
   // 编译期一次性预计算体心初值（避免 t=0 初始化阶段触发非线性温度反演）
   final parameter SI.SpecificEnthalpy[Nw] h_init =
-    if initFromEnthalpy then
-      (if useInitialProfile then h_start_vec else fill(h_start, Nw))
-    else
+    if initFromEnthalpy then 
+      (if useInitialProfile then h_start_vec else fill(h_start, Nw)) 
+    else 
       {Medium.specificEnthalpy_pTX(
          p_start,
          if useInitialProfile then T_start_vec[i] else T_start,
@@ -118,12 +118,12 @@ model pipe_upwind
     "编译期预计算的体心初始比焓 [J/kg]";
 
   final parameter SI.Temperature[Nw] T_init =
-    if initFromEnthalpy then
+    if initFromEnthalpy then 
       {Medium.temperature_phX(
          p_start,
          if useInitialProfile then h_start_vec[i] else h_start,
-         Medium.reference_X) for i in 1:Nw}
-    else
+         Medium.reference_X) for i in 1:Nw} 
+    else 
       (if useInitialProfile then T_start_vec else fill(T_start, Nw))
     "编译期预计算的体心初始温度 [K]";
 
@@ -135,7 +135,7 @@ model pipe_upwind
     m_flow = m_flow[1] * n_pipe,
     p = p[1],
     h_outflow(start = h_init[1]) = h[1])
-    "流体端口 A（正向入口）"
+    "流体端口 A（正向入口）" 
     annotation(Placement(transformation(
       origin = {-99.7774, -0.180755},
       extent = {{-10, -10}, {10, 10}})));
@@ -145,22 +145,22 @@ model pipe_upwind
     m_flow = -m_flow[N] * n_pipe,
     p = p[N],
     h_outflow(start = h_init[Nw]) = h[Nw])
-    "流体端口 B（正向出口）"
+    "流体端口 B（正向出口）" 
     annotation(Placement(
       transformation(origin = {100, 0}, extent = {{10, -10}, {-10, 10}}),
       iconTransformation(origin = {100.222, -0.180755}, extent = {{10, -10}, {-10, 10}})));
 
   Modelica.Fluid.Interfaces.HeatPorts_a[Nw] wall if wallHeatTransfer
-    "壁面热流接口（仅 wallHeatTransfer=true 时激活）"
+    "壁面热流接口（仅 wallHeatTransfer=true 时激活）" 
     annotation(Placement(transformation(origin = {0, 38}, extent = {{-40, -10}, {40, 10}})));
 
   //===========================================================================
   // 可替换体心流阻与传热子模型
   //===========================================================================
   replaceable model Friction =
-    SFR_Stirling.Fluid.Pipes.BaseClasses.PressureDrop.Detail_Cell
+    SFR_Stirling.Fluid.Pipes.BaseClasses.PressureDrop.Detail_Cell 
     constrainedby SFR_Stirling.Fluid.Pipes.BaseClasses.PressureDrop.PartialCellPressureDrop
-    "体心流阻压降模型"
+    "体心流阻压降模型" 
     annotation(
       choices(
         choice(redeclare model Friction = SFR_Stirling.Fluid.Pipes.BaseClasses.PressureDrop.Detail_Cell "详细压降（Weishach/WeishachSmooth）"),
@@ -182,9 +182,9 @@ model pipe_upwind
     "体心流阻子模型";
 
   replaceable model HeatTransfer =
-    SFR_Stirling.Fluid.Pipes.BaseClasses.HeatTransfer.circle_Cell
+    SFR_Stirling.Fluid.Pipes.BaseClasses.HeatTransfer.circle_Cell 
     constrainedby SFR_Stirling.Fluid.Pipes.BaseClasses.HeatTransfer.PartialCellHeatTransfer
-    "体心壁面传热模型"
+    "体心壁面传热模型" 
     annotation(
       choices(
         choice(redeclare model HeatTransfer = SFR_Stirling.Fluid.Pipes.BaseClasses.HeatTransfer.circle_Cell "圆管 Lyon 换热"),
@@ -243,7 +243,7 @@ model pipe_upwind
   SI.ThermalConductance[Nw] UA_conv "体心总对流热导 CF*gamma*n_pipe*P_heat*L_heat_cell [W/K]";
 
   //===========================================================================
-  // 端口与聚合诊断变量（与 UpwindPipeChannel / IHX 契约精确对齐）
+  // 端口与聚合诊断变量（与 IHX 诊断契约精确对齐）
   //===========================================================================
   SI.EnthalpyFlowRate H_flow_in "portA 总焓流（进入管道为正，= H_flow[1]*n_pipe）[W]";
   SI.EnthalpyFlowRate H_flow_out "portB 总焓流（流出管道为正，= H_flow[N]*n_pipe）[W]";
@@ -387,33 +387,33 @@ equation
   if allowFlowReversal then
     h_in = noEvent(if m_flow[1] >= 0.0 then inStream(portA.h_outflow) else h[1]);
     h_out = noEvent(if m_flow[N] >= 0.0 then h[Nw] else inStream(portB.h_outflow));
-    T_in = noEvent(if m_flow[1] >= 0.0 then
-                     (if use_h_state then
-                        Medium.temperature(Medium.setState_phX(p[1], inStream(portA.h_outflow)))
-                      else
-                        Medium.temperature_phX(p[1], inStream(portA.h_outflow), Medium.reference_X))
-                   else
+    T_in = noEvent(if m_flow[1] >= 0.0 then 
+                     (if use_h_state then 
+                        Medium.temperature(Medium.setState_phX(p[1], inStream(portA.h_outflow))) 
+                      else 
+                        Medium.temperature_phX(p[1], inStream(portA.h_outflow), Medium.reference_X)) 
+                   else 
                      T[1]);
-    T_out = noEvent(if m_flow[N] >= 0.0 then
-                      T[Nw]
-                    else
-                      (if use_h_state then
-                         Medium.temperature(Medium.setState_phX(p[N], inStream(portB.h_outflow)))
-                       else
+    T_out = noEvent(if m_flow[N] >= 0.0 then 
+                      T[Nw] 
+                    else 
+                      (if use_h_state then 
+                         Medium.temperature(Medium.setState_phX(p[N], inStream(portB.h_outflow))) 
+                       else 
                          Medium.temperature_phX(p[N], inStream(portB.h_outflow), Medium.reference_X)));
-    cp_in = noEvent(if m_flow[1] >= 0.0 then
-                      (if use_h_state then
-                         Medium.specificHeatCapacityCp(Medium.setState_phX(p[1], inStream(portA.h_outflow)))
-                       else
-                         Medium.specificHeatCapacityCp(Medium.setState_pTX(p[1], T_in)))
-                    else
+    cp_in = noEvent(if m_flow[1] >= 0.0 then 
+                      (if use_h_state then 
+                         Medium.specificHeatCapacityCp(Medium.setState_phX(p[1], inStream(portA.h_outflow))) 
+                       else 
+                         Medium.specificHeatCapacityCp(Medium.setState_pTX(p[1], T_in))) 
+                    else 
                       cp[1]);
-    cp_out = noEvent(if m_flow[N] >= 0.0 then
-                       cp[Nw]
-                     else
-                       (if use_h_state then
-                          Medium.specificHeatCapacityCp(Medium.setState_phX(p[N], inStream(portB.h_outflow)))
-                        else
+    cp_out = noEvent(if m_flow[N] >= 0.0 then 
+                       cp[Nw] 
+                     else 
+                       (if use_h_state then 
+                          Medium.specificHeatCapacityCp(Medium.setState_phX(p[N], inStream(portB.h_outflow))) 
+                        else 
                           Medium.specificHeatCapacityCp(Medium.setState_pTX(p[N], T_out))));
 
     h_face[1] = h_in;
@@ -427,14 +427,14 @@ equation
   else
     h_in = inStream(portA.h_outflow);
     h_out = h[Nw];
-    T_in = if use_h_state then
-             Medium.temperature(Medium.setState_phX(p[1], h_in))
-           else
+    T_in = if use_h_state then 
+             Medium.temperature(Medium.setState_phX(p[1], h_in)) 
+           else 
              Medium.temperature_phX(p[1], h_in, Medium.reference_X);
     T_out = T[Nw];
-    cp_in = if use_h_state then
-              Medium.specificHeatCapacityCp(Medium.setState_phX(p[1], h_in))
-            else
+    cp_in = if use_h_state then 
+              Medium.specificHeatCapacityCp(Medium.setState_phX(p[1], h_in)) 
+            else 
               Medium.specificHeatCapacityCp(Medium.setState_pTX(p[1], T_in));
     cp_out = cp[Nw];
 

@@ -3,3 +3,4 @@ test_ExpansionTank_branch
 test_MixingVolume
 test_SpecifiedResistance
 test_volume
+test_OrificeQuadratic

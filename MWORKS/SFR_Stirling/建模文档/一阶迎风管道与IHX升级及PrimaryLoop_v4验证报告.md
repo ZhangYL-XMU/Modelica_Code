@@ -1,5 +1,8 @@
 # 一阶迎风管道、带真实壁面 IHX 升级重构及 `PrimaryLoop.v4` 验证技术报告
 
+> [!NOTE]
+> **版本演进注记（2026-12-21 ~ 2026-12-22）**：本报告正文完整保留作为阶段 0 里程碑（`pipe_upwind`、真实壁面 `IHX`、`Sodium.mo` 及原 `PrimaryLoop.v4`）的历史验证存证。此后模型库已完成两项正式演进：① **2026-12-21**，`Thermal.HeatExchange.IHX` 移除了冗余的 `Channels/` 切换包与 `IHX_Upwind` 别名，强制直连新版一阶迎风管道 `pipe_upwind`；② **2026-12-22**，清理了临时过渡模型 `PrimaryLoop/{v3, v3_Beta}.mo`，将原 `Structure/PrimaryLoop/v4.mo` 顺延更名为 **`Structure/PrimaryLoop/v3.mo`** 并完成阶段 2 / 2b / 方案 B 全面升级（全回路切换 `Sodium_IAEA`、顶层平铺 5 条可见并联子通道 + `FuelRodRadialUO2` 解析抛物线径向初温 + 各通道局部反应性 `rho_local` 汇入唯一全局快谱点堆 `PointKineticsFastU235(useLocalReactivitySum=true)` + MSL 标准温度传感器 `T_sensor_in/out` + 双联 `ElectromagneticPump_ALIP` 配置 B3 集成全回路总惯量 `L_inertia=13.8131 m` + 全回路真实立式高程闭合 `-2.55/-4.45/+4.65/0/+2.35 = 0.000 m`，同时保留 `CoreSubchannel` 于 `Nuclear/` 备用；已通过 Sysplorer 2026b `0 → 3600 s` 无 PID 长时自稳验收，详参 `SFR_Stirling参数基准与文献引用说明.md` 第 6.3–6.4 节与 `ALIP电磁泵建模与验证报告.md`）。
+
 > **文档状态**：全篇定稿（第 1–6 章全部依据磁盘源码、本地权威文献及 Sysplorer 2026b 官方 `ModelingPy.OpenResult + GetVarValueAt` 一手实测数据核校完稿）  
 > **适用对象**：课题组会技术汇报、硕士学位论文核心建模与验证章节素材归档  
 > **工程库路径**：`E:\Modelica Code\MWORKS\SFR_Stirling`（管道/IHX 基线提交 `abd37c8` + `Structure/PrimaryLoop/v4.mo` 定稿）  

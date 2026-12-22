@@ -1,248 +1,356 @@
 within SFR_Stirling.Structure.PrimaryLoop;
-model v3 "可变钠"
-  annotation(__MWORKS(version="26.6.0",ContinueSimConfig(SaveContinueFile="false",SaveBeforeStop="false",NumberBeforeStop=1,FixedContinueInterval="false",ContinueIntervalLength=3600,ContinueTimeVector)),Diagram(coordinateSystem(extent={{-100,-100},{100,100}},
-grid={2,2})),experiment(Algorithm=Dassl,InlineIntegrator=false,InlineStepSize=false,Interval=0.01,StartTime=0,StopTime=3600,StoreEventValue=0,Tolerance=0.0001));
-  Fluid.Pipes.pipe pipe_static1(N=5, redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium, L_total=10, Dh=0.30, initFromEnthalpy=true, h_start=656775 "热段550℃", wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.SteadyState) 
-    annotation (Placement(transformation(origin={121.994,111.009},
-extent={{-10,-10},{10,10}})));
-  Fluid.Pipes.pipe pipe_static2(N=5, redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium, L_total=10, Dh=0.30, initFromEnthalpy=true, h_start=519165 "冷段440℃", wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.SteadyState) 
-    annotation (Placement(transformation(origin={102.994,-112.991},
-extent={{10,-10},{-10,10}})));
-  Fluid.Vessels.MixingVolume volume(nPorts_a=3, nPorts_b=1, V=10, h_start=656775 "上腔室550℃", redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium) 
-    annotation (Placement(transformation(origin={4.99444,89.009},
-extent={{-10,-10},{10,10}},
-rotation=90)));
-  Fluid.Vessels.MixingVolume volume1(redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium, nPorts_a=1, nPorts_b=3, V=10, h_start=519165 "下腔室440℃") 
-    annotation (Placement(transformation(origin={4.99444,-106.991},
-extent={{-10,-10},{10,10}},
-rotation=90)));
-  Nuclear.PointKinetics pointKinetics(Teffref_fuel=885.5 "燃料参考=额定全10节点平均壁温K(2026-09-08 重标: 实测额定平均值885.50K; 原863.2为09-06旧模型状态残留)", Teffref_coolant(displayUnit="degC")=768.29 "冷却剂参考(2026-09-06 标定; 原768.15为旧口径)参考=额定堆芯平均温度(440+550)/2=495℃=768.15K(尹凯论文口径); 初始冷却剂反馈=0, 功率不跌落") 
-    annotation (Placement(transformation(origin={-162,63.009},
-extent={{-18,-20.5},{18,20.5}})));
-  Modelica.Blocks.Sources.Constant constCR(k=0) "无PID：控制棒反应性恒为0（自稳验证）" 
-    annotation (Placement(transformation(origin={-238,116},
-extent={{-10,-10},{10,10}})));
-  Modelica.Blocks.Sources.Constant const1(k=0) 
-    annotation (Placement(transformation(origin={-238,84.309},
-extent={{-10,-10},{10,10}})));
-  Modelica.Blocks.Sources.Constant const3(k=0) 
-    annotation (Placement(transformation(origin={-200,144},
-extent={{-10,-10},{10,10}})));
-  Modelica.Blocks.Sources.RealExpression realExpression1(y=(sum(innerCore.T) / 11) * 0.2237 + (sum(outerCore.T) / 11) * 0.7763 "coolant eff. T: 全11节点算术平均(=体积平均), 份额加权 (2026-09-08 优化)") 
-    annotation (Placement(transformation(origin={-200,47.4799},
-extent={{-10,-10},{10,10}})));
-  Modelica.Blocks.Sources.RealExpression realExpression4(y=(sum(innerCore.T_wall) / 10) * 0.2237 + (sum(outerCore.T_wall) / 10) * 0.7763 "fuel eff. T: 全10节点算术平均(=体积平均), 份额加权 (2026-09-08 优化; 原 T_wall[6] 偏上0.5节≈+5.5K)") 
-    annotation (Placement(transformation(origin={-230,57.627},
-extent={{-10,-10},{10,10}})));
-  TRANSFORM.Fluid.Machines.Pump_SimpleMassFlow pump1(m_flow_nominal=280.6, redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium, use_input=true) 
-    annotation (Placement(transformation(origin={148.994435,-113.009},
-extent={{10,-10},{-10,10}})));
-  Fluid.Vessels.ExpansionTank expansionTank(redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium, A=1, V0=0.001, level_start=1, h_start=656775 "热段550℃", p_start=100000.0) 
-    annotation (Placement(transformation(origin={152.994435,173.009},
-extent={{-10,-10},{10,10}})));
-  Fluid.Vessels.SpecifiedResistance resistance_toBoundary(redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium, R=0.1) 
-    annotation (Placement(transformation(origin={170.994435,137.009},
-extent={{-10,-10},{10,10}})));
-  Thermal.HeatExchange.HE1 hE1_1(shell(momentumDynamics=Modelica.Fluid.Types.Dynamics.SteadyState),N=10, redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium) 
-    annotation (Placement(transformation(origin={255.005565,21.018},
-extent={{10,10},{-10,-10}},
-rotation=90)));
-  Modelica.Fluid.Sources.MassFlowSource_T boundary3(nPorts=1, redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium, m_flow=308.4, T(displayUnit="degC")=703.15, use_m_flow_in=true) 
-    annotation (Placement(transformation(origin={341.005565,-40.982},
-extent={{10,-10},{-10,10}})));
-  Modelica.Fluid.Sources.Boundary_pT boundary2(nPorts=1, redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium, T=803.15, p=100000) 
-    annotation (Placement(transformation(origin={324.994435,63.009},
-extent={{10,-10},{-10,10}})));
-  Fluid.Pipes.pipe shieldReflector(redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium, N=2, n_pipe=54, L_total=1.5, Dh=0.0415, height_ab=-1.5, initFromEnthalpy=true, h_start=519165, wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.DynamicFreeInitial, m_flow_start=0.00926 "单管0.5/54") 
-    annotation (Placement(transformation(origin={76.9764,13.009},
-extent={{-10,-10},{10,10}},
-rotation=90)));
-  Fluid.Pipes.pipe innerCore_in(redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium, N=2, n_pipe=37, L_total=0.25, Dh=0.0415, height_ab=-0.25, initFromEnthalpy=true, h_start=519165, wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.DynamicFreeInitial, m_flow_start=1.695 "单管62.7/37") 
-    annotation (Placement(transformation(origin={-81.0056,-10.991},
-extent={{-10,-10},{10,10}},
-rotation=90)));
-  Fluid.Pipes.pipe innerCore(redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium, N=11, n_pipe=37, L_total=1.1, L_heat=1.1, Dh=0.0415, height_ab=-1.1, initFromEnthalpy=true, h_start=607863 "无PID自稳试验: 中芯初值=额定767.18K; h=cp*(T-298.15)", wallHeatTransfer=true, redeclare model HeatTransfer = Fluid.Pipes.BaseClasses.HeatTransfer.core, momentumDynamics=Modelica.Fluid.Types.Dynamics.DynamicFreeInitial, m_flow_start=1.695 "单管62.7/37") 
-    annotation (Placement(transformation(origin={-81.0056,13.009},
-extent={{-10,-10},{10,10}},
-rotation=90)));
-  Fluid.Pipes.pipe innerCore_out(redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium, N=2, n_pipe=37, L_total=0.15, Dh=0.0415, height_ab=-0.15, initFromEnthalpy=true, h_start=656775, wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.DynamicFreeInitial, m_flow_start=1.695 "单管62.7/37") 
-    annotation (Placement(transformation(origin={-81.0056,37.009},
-extent={{-10,-10},{10,10}},
-rotation=90)));
-  Fluid.Pipes.pipe outerCore_in(redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium, N=2, n_pipe=114, L_total=0.25, Dh=0.0415, height_ab=-0.25, initFromEnthalpy=true, h_start=519165, wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.DynamicFreeInitial, m_flow_start=1.907 "单管217.4/114") 
-    annotation (Placement(transformation(origin={4.99444,-10.991},
-extent={{-10,-10},{10,10}},
-rotation=90)));
-  Fluid.Pipes.pipe outerCore(redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium, N=11, n_pipe=114, L_total=1.1, L_heat=1.1, Dh=0.0415, height_ab=-1.1, initFromEnthalpy=true, h_start=607863 "无PID自稳试验: 中芯初值=额定767.18K; h=cp*(T-298.15)", wallHeatTransfer=true, redeclare model HeatTransfer = Fluid.Pipes.BaseClasses.HeatTransfer.core, momentumDynamics=Modelica.Fluid.Types.Dynamics.DynamicFreeInitial, m_flow_start=1.907 "单管217.4/114") 
-    annotation (Placement(transformation(origin={4.99444,13.009},
-extent={{-10,-10},{10,10}},
-rotation=90)));
-  Fluid.Pipes.pipe outerCore_out(redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium, N=2, n_pipe=114, L_total=0.15, Dh=0.0415, height_ab=-0.15, initFromEnthalpy=true, h_start=656775, wallHeatTransfer=false, momentumDynamics=Modelica.Fluid.Types.Dynamics.DynamicFreeInitial, m_flow_start=1.907 "单管217.4/114") 
-    annotation (Placement(transformation(origin={4.99444,37.009},
-extent={{-10,-10},{10,10}},
-rotation=90)));
-  Fluid.Vessels.SpecifiedResistance resistance_shield(redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium, R=6400 "屏蔽+反射等温流道 0.5 kg/s(2026-08-31新HE1重配流: 0.44@7280→0.5@6400, m=3200/R)") 
-    annotation (Placement(transformation(origin={76.9944,-48.991},
-extent={{-10,-10},{10,10}},
-rotation=90)));
-  Fluid.Vessels.SpecifiedResistance resistance_outer(redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium, R=4.20 "外堆芯 217.4 kg/s(2026-08-31新HE1重配流)") 
-    annotation (Placement(transformation(origin={4.99444,-48.991},
-extent={{-10,-10},{10,10}},
-rotation=90)));
-  Fluid.Vessels.SpecifiedResistance resistance_inner(redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium, R=22.1 "内堆芯 62.7 kg/s(2026-08-31新HE1重配流: 63.9→64.5→收紧)") 
-    annotation (Placement(transformation(origin={-80.9875,-48.991},
-extent={{-10,-10},{10,10}},
-rotation=90)));
-  Modelica.Thermal.HeatTransfer.Sources.PrescribedHeatFlow prescribedHeatFlow_inner[10] 
-    annotation (Placement(transformation(origin={-106,13.009},
-extent={{-6,-6},{6,6}})));
-  Modelica.Thermal.HeatTransfer.Sources.PrescribedHeatFlow prescribedHeatFlow_outer[10] 
-    annotation (Placement(transformation(origin={-42,13.009},
-extent={{-6,-6},{6,6}})));
-  Modelica.Blocks.Sources.RealExpression realExpression2[10] (y=pointKinetics.Q_total * 0.2237 / 10 "inner 22.37% (2026-09-01 cal)") 
-    annotation (Placement(transformation(origin={-138,13.009},
-extent={{-10,-10},{10,10}})));
-  Modelica.Blocks.Sources.RealExpression realExpression3[10] (y=pointKinetics.Q_total * 0.7763 / 10 "outer 77.63% (2026-09-01 cal)") 
-    annotation (Placement(transformation(origin={-46,44},
-extent={{-10,-10},{10,10}})));
-  Modelica.Blocks.Sources.Ramp ramp(offset=280.6,startTime=1200,duration=60,height=-84.18) 
-    annotation (Placement(transformation(origin={121.994,-70},
-extent={{-10,-10},{10,10}})));
-  Modelica.Blocks.Sources.Ramp ramp1(offset=308.4,startTime=1200,duration=60,height=-92.52) 
-    annotation (Placement(transformation(origin={380,-32.982},
-extent={{10,-10},{-10,10}})));
-  equation
-  connect(innerCore_out.portB, volume.port_a[1]) 
-  annotation(Line(origin={-1.00556,19.009},
-  points={{-79.9819,28.0222},{-79.9819,48},{6,48},{6,64}},
-  color={0,127,255}));
-  connect(outerCore_out.portB, volume.port_a[2]) 
-  annotation(Line(origin={-26.0056,19.009},
-  points={{31.0181,28.0222},{31,64}},
-  color={0,127,255}));
-  connect(shieldReflector.portB, volume.port_a[3]) 
-  annotation(Line(origin={-1.00556,19.009},
-  points={{78,4.0222},{78,48},{6,48},{6,64}},
-  color={0,127,255}));
-  connect(innerCore_out.portA, innerCore.portB) 
-  annotation(Line(origin={-61.0056,19.009},
-  points={{-19.9819,8.02226},{-19.9819,4.0222}},
-  color={0,127,255}));
-  connect(innerCore.portA, innerCore_in.portB) 
-  annotation(Line(origin={-61.0056,19.009},
-  points={{-19.9819,-15.97774},{-19.9819,-19.9778}},
-  color={0,127,255}));
-  connect(outerCore_out.portA, outerCore.portB) 
-  annotation(Line(origin={-72.0056,19.009},
-  points={{77.0180755,8.02226},{77.0180755,4.0222}},
-  color={0,127,255}));
-  connect(outerCore.portA, outerCore_in.portB) 
-  annotation(Line(origin={-72.0056,19.009},
-  points={{77.0180755,-15.97774},{77.0180755,-19.9778}},
-  color={0,127,255}));
-  connect(innerCore_in.portA, resistance_inner.port_b) 
-  annotation(Line(origin={-1.00556,19.009},
-  points={{-79.9819,-39.97774},{-79.9819,-58}},
-  color={0,127,255}));
-  connect(outerCore_in.portA, resistance_outer.port_b) 
-  annotation(Line(origin={-1.00556,19.009},
-  points={{6.0180755,-39.97774},{6,-58}},
-  color={0,127,255}));
-  connect(shieldReflector.portA, resistance_shield.port_b) 
-  annotation(Line(origin={-1.00556,19.009},
-  points={{78,-15.97774},{78,-58}},
-  color={0,127,255}));
-  connect(volume1.port_b[1], resistance_shield.port_a) 
-  annotation(Line(origin={-1.00556,19.009},
-  points={{6,-120},{6,-100},{78,-100},{78,-78}},
-  color={0,127,255}));
-  connect(volume1.port_b[2], resistance_inner.port_a) 
-  annotation(Line(origin={-1.00556,19.009},
-  points={{6,-120},{6,-100},{-79.9819,-100},{-79.9819,-78}},
-  color={0,127,255}));
-  connect(volume1.port_b[3], resistance_outer.port_a) 
-  annotation(Line(origin={-1.00556,19.009},
-  points={{6,-120},{6,-78}},
-  color={0,127,255}));
-  connect(const1.y, pointKinetics.Reactivity_Other) 
-  annotation(Line(origin={9.0004,63.525},
-points={{-236.0004,20.784},{-209.0004,20.784},{-209.0004,4.25025},{-190.7554,4.25025}},
-color={0,0,127}));
-  connect(realExpression1.y, pointKinetics.Teff_coolant) 
-  annotation(Line(origin={9.0004,63.525},
-points={{-198.0004,-16.0451},{-190.7554,-16.0447}},
-color={0,0,127}));
-  connect(const3.y, pointKinetics.Q_in) 
-  annotation(Line(origin={9.0004,63.525},
-points={{-198.0004,80.475},{-171.3154,80.475},{-171.3154,22.0853}},
-color={0,0,127}));
-  connect(realExpression4.y, pointKinetics.Teff_fuel) 
-  annotation(Line(origin={9.0004,63.525},
-points={{-228.0004,-5.898},{-190.7554,-5.89725}},
-color={0,0,127}));
-  connect(volume.port_b[1], pipe_static1.portA) 
-  annotation(Line(origin={-1.00556,19.009},
-  points={{6,76},{6,91.9819245},{113.02226,91.9819245}},
-  color={0,127,255}));
-  connect(volume1.port_a[1], pipe_static2.portB) 
-  annotation(Line(origin={-1.00556,19.009},
-  points={{6,-132},{93.9778,-132.018}},
-  color={0,127,255}));
-  connect(pipe_static2.portA, pump1.port_b) 
-  annotation(Line(origin={-1.00556,19.009},
-  points={{113.97774,-132.018},{140,-132.018}},
-  color={0,178,226}));
-  connect(expansionTank.port, resistance_toBoundary.port_a) 
-  annotation(Line(origin={-1.00556,19.009},
-  points={{154,145.6},{154,118},{162,118}},
-  color={0,127,255}));
-  connect(resistance_toBoundary.port_b, pipe_static1.portB) 
-  annotation(Line(origin={-1.00556,19.009},
-  points={{182,118},{185,118},{185,91.9819245},{133.0222,91.9819245}},
-  color={0,127,255}));
-  connect(hE1_1.shell_out, pump1.port_a) 
-  annotation(Line(origin={-1.00556,19.009},
-  points={{249.809,-8.191},{249.809,-132.018},{160,-132.018}},
-  color={0,127,255}));
-  connect(hE1_1.shell_in, pipe_static1.portB) 
-  annotation(Line(origin={-1.00556,19.009},
-  points={{249.809,12.209},{249.809,91.9819245},{133.0222,91.9819245}},
-  color={0,127,255}));
-  connect(hE1_1.tube_in, boundary3.ports[1]) 
-  annotation(Line(origin={-1.00556,19.009},
-  points={{262.00932,-8.191},{262.00932,-59.991},{332.01113,-59.991}},
-  color={0,127,255}));
-  connect(boundary2.ports[1], hE1_1.tube_out) 
-  annotation(Line(origin={-1.00556,19.009},
-  points={{316,44},{262.00932,44},{262.00932,12.209}},
-  color={0,127,255}));
-  connect(realExpression2.y, prescribedHeatFlow_inner.Q_flow) 
-  annotation(Line(origin={-119,13},
-points={{-8,0.009},{7,0.009}},
-color={0,0,127}));
-  connect(prescribedHeatFlow_outer.Q_flow, realExpression3.y) 
-  annotation(Line(origin={-52,13},
-points={{4,0.009},{0.8,0.009},{0.8,8.009},{20,8.009},{20,31},{17,31}},
-color={0,0,127}));
-  connect(outerCore.wall, prescribedHeatFlow_outer.port) 
-  annotation(Line(origin={-17,13},
-  points={{18.19444,0.009},{-19,0.009}},
-  color={127,0,0}));
-  connect(prescribedHeatFlow_inner.port, innerCore.wall) 
-  annotation(Line(origin={-106,13},
-points={{6,0.009},{21.1944,0.009}},
-color={191,0,0}));
+model v3 "变物性迎风一回路v3"
+  import SI = Modelica.Units.SI;
 
+  //===========================================================================
+  // 顶层可调标定参数（主泵额定相电压）
+  //===========================================================================
+  parameter SI.Voltage V_pump_nom(min = 0.0) = 205.90
+    "一回路双联电磁泵额定相电压有效值 RMS（立式高程闭合配置，精确补偿浮升助推标定至 280.60 kg/s）[V]" 
+    annotation(Dialog(tab = "主泵", group = "电磁泵供电"));
+
+  inner Modelica.Fluid.System system(allowFlowReversal = true) 
+    annotation(Placement(transformation(origin = {-300, 180}, extent = {{-10, -10}, {10, 10}})));
+
+  //===========================================================================
+  // 回路管段、上下腔室与标准温度传感器（全变物性 Sodium_IAEA + 稳态初值预对齐）
+  //===========================================================================
+  SFR_Stirling.Fluid.Pipes.pipe_upwind pipe_static1(
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA,
+    N = 5,
+    L_total = 10,
+    Dh = 0.30,
+    height_ab = -4.45 "热段自堆芯出口 2.55 m 升至 IHX 壳侧入口 7.00 m",
+    wallHeatTransfer = false,
+    momentumDynamics = Modelica.Fluid.Types.Dynamics.SteadyState,
+    initFromEnthalpy = false,
+    T_start = 828.22 "热段稳态初温 555.07℃",
+    m_flow_start = 280.6) 
+    annotation(Placement(transformation(origin = {190, 132}, extent = {{-12, -12}, {12, 12}})));
+
+  SFR_Stirling.Fluid.Pipes.pipe_upwind pipe_static2(
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA,
+    N = 5,
+    L_total = 10,
+    Dh = 0.30,
+    height_ab = 2.35 "冷段自泵出口 2.35 m 降至下腔室 0.00 m，与堆芯/热段/IHX 严格闭合至 0.000 m",
+    wallHeatTransfer = false,
+    momentumDynamics = Modelica.Fluid.Types.Dynamics.SteadyState,
+    initFromEnthalpy = false,
+    T_start = 715.48 "冷段稳态初温 442.33℃",
+    m_flow_start = 280.6) 
+    annotation(Placement(transformation(origin = {184, -132}, extent = {{12, -12}, {-12, 12}})));
+
+  SFR_Stirling.Fluid.Vessels.MixingVolume volume(
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA,
+    nPorts_a = 5,
+    nPorts_b = 2,
+    V = 10,
+    T_start = 828.22 "上腔室稳态混合初温 555.07℃") 
+    annotation(Placement(transformation(origin = {10, 114}, extent = {{-12, -12}, {12, 12}}, rotation = 90)));
+
+  SFR_Stirling.Fluid.Vessels.MixingVolume volume1(
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA,
+    nPorts_a = 1,
+    nPorts_b = 6,
+    V = 10,
+    T_start = 715.48 "下腔室稳态混合初温 442.33℃") 
+    annotation(Placement(transformation(origin = {10, -114}, extent = {{-12, -12}, {12, 12}}, rotation = 90)));
+
+  Modelica.Fluid.Sensors.Temperature T_sensor_in(
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA)
+    "下腔室堆芯入口混合温度传感器" 
+    annotation(Placement(transformation(origin = {-46, -92}, extent = {{10, -10}, {-10, 10}})));
+
+  Modelica.Fluid.Sensors.Temperature T_sensor_out(
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA)
+    "上腔室堆芯出口混合温度传感器" 
+    annotation(Placement(transformation(origin = {-46, 134}, extent = {{10, -10}, {-10, 10}})));
+
+  //===========================================================================
+  // 平铺可见 5 通道堆芯并联子通道（4 燃料区 + 第 5 钢反射与控制棒旁流）
+  //===========================================================================
+  SFR_Stirling.Nuclear.CoreChannel ch1_inner(
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA,
+    n_assy = 31,
+    K_orifice = 9.08,
+    importanceWeight = 0.2237,
+    Q_init = 8.948e6,
+    T_in_start = 715.48,
+    T_out_start = 838.07,
+    m_flow_start = 1.8629,
+    T_ref_fuel = 882.59,
+    T_ref_clad = 785.85,
+    T_ref_coolant = 782.77)
+    "内区燃料通道（第 1–4 圈，31 组）" 
+    annotation(Placement(transformation(origin = {-102, 20}, extent = {{-14, -26}, {14, 26}})));
+
+  SFR_Stirling.Nuclear.CoreChannel ch2_middle(
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA,
+    n_assy = 48,
+    K_orifice = 9.36,
+    importanceWeight = 0.3439,
+    Q_init = 13.808e6,
+    T_in_start = 715.48,
+    T_out_start = 838.07,
+    m_flow_start = 1.8566,
+    T_ref_fuel = 882.24,
+    T_ref_clad = 785.84,
+    T_ref_coolant = 782.77)
+    "中区燃料通道（第 5–6 圈，48 组）" 
+    annotation(Placement(transformation(origin = {-46, 20}, extent = {{-14, -26}, {14, 26}})));
+
+  SFR_Stirling.Nuclear.CoreChannel ch3_outer7(
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA,
+    n_assy = 36,
+    K_orifice = 15.96,
+    importanceWeight = 0.2221,
+    Q_init = 9.608e6,
+    T_in_start = 715.48,
+    T_out_start = 837.93,
+    m_flow_start = 1.7245,
+    T_ref_fuel = 874.75,
+    T_ref_clad = 785.54,
+    T_ref_coolant = 782.69)
+    "外区第 7 圈燃料通道（36 组）" 
+    annotation(Placement(transformation(origin = {10, 20}, extent = {{-14, -26}, {14, 26}})));
+
+  SFR_Stirling.Nuclear.CoreChannel ch4_ring8(
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA,
+    n_assy = 24,
+    K_orifice = 2.00,
+    importanceWeight = 0.2103,
+    Q_init = 7.636e6,
+    T_in_start = 715.48,
+    T_out_start = 838.30,
+    m_flow_start = 2.0497,
+    T_ref_fuel = 893.31,
+    T_ref_clad = 786.27,
+    T_ref_coolant = 782.89)
+    "最外第 8 圈峰值热通道（24 组）" 
+    annotation(Placement(transformation(origin = {66, 20}, extent = {{-14, -26}, {14, 26}})));
+
+  SFR_Stirling.Fluid.Vessels.OrificeQuadratic ch5_bypass_orifice(
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA,
+    K = 5124.87,
+    A_ref = 10.0537e-4,
+    n_parallel = 132)
+    "第 5 钢反射与控制棒旁流入口节流孔板" 
+    annotation(Placement(transformation(origin = {122, 2}, extent = {{-8, -8}, {8, 8}}, rotation = 90)));
+
+  SFR_Stirling.Fluid.Pipes.pipe_upwind ch5_bypass_pipe(
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA,
+    N = 2,
+    n_pipe = 132,
+    L_total = 2.55,
+    Dh = 0.015,
+    height_ab = -2.55,
+    wallHeatTransfer = false,
+    momentumDynamics = Modelica.Fluid.Types.Dynamics.SteadyState,
+    initFromEnthalpy = false,
+    T_start = 715.48,
+    m_flow_start = 22.442 / 132.0)
+    "第 5 非活性钢反射与控制棒绝热旁流管道（总高 2.55 m）" 
+    annotation(Placement(transformation(origin = {122, 32}, extent = {{-14, -14}, {14, 14}}, rotation = 90)));
+
+  //===========================================================================
+  // 唯一全局高浓铀快谱点堆动力学与外部零扰动源
+  //===========================================================================
+  SFR_Stirling.Nuclear.PointKineticsFastU235 pointKinetics(
+    useLocalReactivitySum = true,
+    T_ref_fuel = 882.97 "燃料额定参考有效温度 [K]",
+    T_ref_clad = 785.87 "包壳额定参考有效温度 [K]",
+    T_ref_coolant = 782.78 "冷却剂额定参考有效温度 [K]",
+    T_ref_core_in = 715.48 "堆芯入口额定参考钠温（442.33℃）[K]",
+    T_ref_core_out = 828.22 "堆芯出口额定参考钠温（555.07℃）[K]") 
+    annotation(Placement(transformation(origin = {-210, 20}, extent = {{-25, -30}, {25, 30}})));
+
+  Modelica.Blocks.Sources.Constant constCR(k = 0) "无 PID：控制棒反应性恒为 0（自稳验证）" 
+    annotation(Placement(transformation(origin = {-300, 74}, extent = {{-10, -10}, {10, 10}})));
+
+  Modelica.Blocks.Sources.Constant const1(k = 0) "其他外部反应性恒为 0" 
+    annotation(Placement(transformation(origin = {-300, 30}, extent = {{-10, -10}, {10, 10}})));
+
+  Modelica.Blocks.Sources.Constant const3(k = 0) "外部中子源热功率恒为 0" 
+    annotation(Placement(transformation(origin = {-210, 90}, extent = {{-10, -10}, {10, 10}}, rotation = 270)));
+
+  //===========================================================================
+  // 环形线性感应电磁泵（双联 ALIP）、膨胀箱、立式 IHX 与二次侧边界
+  //===========================================================================
+  SFR_Stirling.Fluid.Machines.ElectromagneticPump_ALIP pump1(
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA,
+    nParallel = 2,
+    D_m = 0.325,
+    L_hyd = 1.26,
+    L_inertia = 13.8131 "全回路真实流体惯性 I_loop_total=338.22 m^-1 折算长度 [m]",
+    V_nom = V_pump_nom,
+    momentumDynamics = Modelica.Fluid.Types.Dynamics.DynamicFreeInitial,
+    energyDynamics = Modelica.Fluid.Types.Dynamics.FixedInitial,
+    initFromEnthalpy = false,
+    T_start = 715.48,
+    m_flow_start = 280.6,
+    height_ab = 0.0,
+    includeJouleHeating = true,
+    includeFrictionHeating = true) 
+    annotation(Placement(transformation(origin = {246, -132}, extent = {{14, -14}, {-14, 14}})));
+
+  SFR_Stirling.Fluid.Vessels.ExpansionTank expansionTank(
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA,
+    A = 1,
+    V0 = 0.001,
+    level_start = 1,
+    p_start = 100000.0,
+    h_start = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA.specificEnthalpy_pTX(
+      100000.0, 828.22, SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA.reference_X)
+      "热段 555.07℃ 变物性精确比焓") 
+    annotation(Placement(transformation(origin = {232, 190}, extent = {{-12, -12}, {12, 12}})));
+
+  SFR_Stirling.Fluid.Vessels.SpecifiedResistance resistance_toBoundary(
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA,
+    R = 0.1) 
+    annotation(Placement(transformation(origin = {254, 156}, extent = {{-10, -10}, {10, 10}})));
+
+  SFR_Stirling.Thermal.HeatExchange.IHX ihx(
+    redeclare package Medium_shell = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA,
+    redeclare package Medium_tube = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA,
+    height_ab_shell = 4.65 "立式壳程自 7.00 m 下降至 2.35 m（逆流管程自动取 -4.65 m）",
+    allowFlowReversal = true,
+    T_shell_in_start = 828.22,
+    T_shell_out_start = 715.34,
+    T_tube_in_start = 703.15,
+    T_tube_out_start = 805.64) 
+    annotation(Placement(transformation(origin={332,11},
+extent={{35,34},{-35,-34}},
+rotation=90)));
+
+  Modelica.Fluid.Sources.MassFlowSource_T boundary3(
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA,
+    nPorts = 1,
+    m_flow = 308.4,
+    T(displayUnit = "degC") = 703.15) 
+    annotation(Placement(transformation(origin = {420, -40}, extent = {{10, -10}, {-10, 10}})));
+
+  Modelica.Fluid.Sources.Boundary_pT boundary2(
+    redeclare package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA,
+    nPorts = 1,
+    p = 100000,
+    T = 803.15) 
+    annotation(Placement(transformation(origin = {420, 64}, extent = {{10, -10}, {-10, 10}})));
+
+equation
+  //---------------------------------------------------------------------------
+  // 1. 堆芯 5 并联子通道与上下腔室、温度传感器流体连接
+  //---------------------------------------------------------------------------
+  connect(volume1.port_b[1], ch1_inner.port_a) 
+    annotation(Line(points = {{10, -106.8}, {10, -76}, {-102, -76}, {-102, -6}}, color = {0, 127, 255}));
+  connect(volume1.port_b[2], ch2_middle.port_a) 
+    annotation(Line(points = {{10, -106.8}, {10, -76}, {-46, -76}, {-46, -6}}, color = {0, 127, 255}));
+  connect(volume1.port_b[3], ch3_outer7.port_a) 
+    annotation(Line(points = {{10, -106.8}, {10, -6}}, color = {0, 127, 255}));
+  connect(volume1.port_b[4], ch4_ring8.port_a) 
+    annotation(Line(points = {{10, -106.8}, {10, -76}, {66, -76}, {66, -6}}, color = {0, 127, 255}));
+  connect(volume1.port_b[5], ch5_bypass_orifice.port_a) 
+    annotation(Line(points = {{10, -106.8}, {10, -76}, {122, -76}, {122, -6}}, color = {0, 127, 255}));
+  connect(ch5_bypass_orifice.port_b, ch5_bypass_pipe.portA) 
+    annotation(Line(points = {{122, 10}, {122, 18}}, color = {0, 127, 255}));
+
+  connect(ch1_inner.port_b, volume.port_a[1]) 
+    annotation(Line(points = {{-102, 46}, {-102, 92}, {10, 92}, {10, 106.8}}, color = {0, 127, 255}));
+  connect(ch2_middle.port_b, volume.port_a[2]) 
+    annotation(Line(points = {{-46, 46}, {-46, 92}, {10, 92}, {10, 106.8}}, color = {0, 127, 255}));
+  connect(ch3_outer7.port_b, volume.port_a[3]) 
+    annotation(Line(points = {{10, 46}, {10, 106.8}}, color = {0, 127, 255}));
+  connect(ch4_ring8.port_b, volume.port_a[4]) 
+    annotation(Line(points = {{66, 46}, {66, 92}, {10, 92}, {10, 106.8}}, color = {0, 127, 255}));
+  connect(ch5_bypass_pipe.portB, volume.port_a[5]) 
+    annotation(Line(points = {{122, 46}, {122, 92}, {10, 92}, {10, 106.8}}, color = {0, 127, 255}));
+
+  connect(volume1.port_b[6], T_sensor_in.port) 
+    annotation(Line(points = {{10, -106.8}, {-46, -106.8}, {-46, -102}}, color = {0, 127, 255}));
+  connect(volume.port_b[2], T_sensor_out.port) 
+    annotation(Line(points = {{10, 121.2}, {-46, 121.2}, {-46, 124}}, color = {0, 127, 255}));
+
+  //---------------------------------------------------------------------------
+  // 2. 主回路热段、冷段、双联 ALIP 电磁泵、膨胀箱与立式 IHX 流体连接
+  //---------------------------------------------------------------------------
+  connect(volume.port_b[1], pipe_static1.portA) 
+    annotation(Line(points = {{10, 121.2}, {10, 132}, {178, 132}}, color = {0, 127, 255}));
+  connect(pipe_static1.portB, ihx.shell_in) 
+    annotation(Line(origin={0,0},
+points={{202.02664,131.978},{310.913846,131.978},{310.913846,46.7}},
+color={0,127,255}));
+  connect(ihx.shell_out, pump1.port_a) 
+    annotation(Line(origin={0,0},
+points={{310.913846,-24.7},{310.913846,-132},{260,-132}},
+color={0,127,255}));
+  connect(pump1.port_b, pipe_static2.portA) 
+    annotation(Line(points = {{232, -132}, {196, -132}}, color = {0, 127, 255}));
+  connect(pipe_static2.portB, volume1.port_a[1]) 
+    annotation(Line(points = {{172, -132}, {10, -132}, {10, -121.2}}, color = {0, 127, 255}));
+  connect(expansionTank.port, resistance_toBoundary.port_a) 
+    annotation(Line(points = {{232, 180}, {232, 156}, {244, 156}}, color = {0, 127, 255}));
+  connect(resistance_toBoundary.port_b, pipe_static1.portB) 
+    annotation(Line(points = {{264, 156}, {274, 156}, {274, 132}, {202, 132}}, color = {0, 127, 255}));
+  connect(boundary3.ports[1], ihx.tube_in) 
+    annotation(Line(origin={0,0},
+points={{410,-40},{352.393846,-40},{352.393846,-24.7}},
+color={0,127,255}));
+  connect(ihx.tube_out, boundary2.ports[1]) 
+    annotation(Line(origin={0,0},
+points={{352.393846,46.7},{352.393846,64},{410,64}},
+color={0,127,255}));
+
+  //---------------------------------------------------------------------------
+  // 3. 唯一全局快谱点堆与 4 燃料通道、温度传感器纯显式信号连接（方案 B）
+  //---------------------------------------------------------------------------
   connect(constCR.y, pointKinetics.Reactivity_CR) 
-  annotation(Line(origin={9.0004,63.525},
-points={{-236.0004,52.475},{-201.0004,52.475},{-201.0004,13.8853},{-190.7554,13.8853}},
-color={0,0,127}));
-  connect(ramp.y, pump1.in_m_flow) 
-  annotation(Line(origin={146,-88},
-points={{-13.006,18},{2.99444,18},{2.99444,-17.709}},
-color={0,0,127}));
-  connect(boundary3.m_flow_in, ramp1.y) 
-  annotation(Line(origin={360,-33},
-  points={{-8.99444,0.018},{9,0.018}},
-  color={0,0,127}));
+    annotation(Line(points = {{-289, 74}, {-280, 74}, {-280, 44}, {-237.5, 44}}, color = {0, 0, 127}));
+  connect(const1.y, pointKinetics.Reactivity_Other) 
+    annotation(Line(points = {{-289, 30}, {-276, 30}, {-276, 36.2}, {-237.5, 36.2}}, color = {0, 0, 127}));
+  connect(const3.y, pointKinetics.Q_in) 
+    annotation(Line(points = {{-210, 79}, {-210, 53}}, color = {0, 0, 127}));
+
+  connect(pointKinetics.Q_ch[1], ch1_inner.Q_channel) 
+    annotation(Line(points = {{-182.5, 14}, {-152, 14}, {-152, 20}, {-117.4, 20}}, color = {0, 0, 127}));
+  connect(pointKinetics.Q_ch[2], ch2_middle.Q_channel) 
+    annotation(Line(points = {{-182.5, 14}, {-152, 14}, {-152, 64}, {-72, 64}, {-72, 20}, {-61.4, 20}}, color = {0, 0, 127}));
+  connect(pointKinetics.Q_ch[3], ch3_outer7.Q_channel) 
+    annotation(Line(points = {{-182.5, 14}, {-152, 14}, {-152, 70}, {-16, 70}, {-16, 20}, {-5.4, 20}}, color = {0, 0, 127}));
+  connect(pointKinetics.Q_ch[4], ch4_ring8.Q_channel) 
+    annotation(Line(points = {{-182.5, 14}, {-152, 14}, {-152, 76}, {40, 76}, {40, 20}, {50.6, 20}}, color = {0, 0, 127}));
+
+  connect(ch1_inner.rho_local, pointKinetics.rho_local_ch[1]) 
+    annotation(Line(points = {{-117.4, 5.7}, {-132, 5.7}, {-132, -32}, {-254, -32}, {-254, 20}, {-237.5, 20}}, color = {0, 0, 127}));
+  connect(ch2_middle.rho_local, pointKinetics.rho_local_ch[2]) 
+    annotation(Line(points = {{-61.4, 5.7}, {-78, 5.7}, {-78, -38}, {-254, -38}, {-254, 20}, {-237.5, 20}}, color = {0, 0, 127}));
+  connect(ch3_outer7.rho_local, pointKinetics.rho_local_ch[3]) 
+    annotation(Line(points = {{-5.4, 5.7}, {-22, 5.7}, {-22, -44}, {-254, -44}, {-254, 20}, {-237.5, 20}}, color = {0, 0, 127}));
+  connect(ch4_ring8.rho_local, pointKinetics.rho_local_ch[4]) 
+    annotation(Line(points = {{50.6, 5.7}, {34, 5.7}, {34, -50}, {-254, -50}, {-254, 20}, {-237.5, 20}}, color = {0, 0, 127}));
+
+  connect(T_sensor_in.T, pointKinetics.T_core_in) 
+    annotation(Line(points = {{-53, -92}, {-262, -92}, {-262, 3.8}, {-237.5, 3.8}}, color = {0, 0, 127}));
+  connect(T_sensor_out.T, pointKinetics.T_core_out) 
+    annotation(Line(points = {{-53, 134}, {-270, 134}, {-270, -4}, {-237.5, -4}}, color = {0, 0, 127}));
+
+  annotation(
+    __MWORKS(
+      version = "26.6.0",
+      ContinueSimConfig(
+        SaveContinueFile = "false",
+        SaveBeforeStop = "false",
+        NumberBeforeStop = 1,
+        FixedContinueInterval = "false",
+        ContinueIntervalLength = 100,
+        ContinueTimeVector)),
+    Diagram(coordinateSystem(extent = {{-340, -180}, {460, 220}}, grid = {2, 2})),
+    experiment(
+      Algorithm = Dassl,
+      InlineIntegrator = false,
+      InlineStepSize = false,
+      Interval = 0.5,
+      StartTime = 0,
+      StopTime = 3600,
+      StoreEventValue = 0,
+      Tolerance = 0.0001));
 end v3;
