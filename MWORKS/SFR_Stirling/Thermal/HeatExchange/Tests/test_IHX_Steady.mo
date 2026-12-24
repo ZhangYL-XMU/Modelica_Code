@@ -32,7 +32,7 @@ model test_IHX_Steady
   //========= 可覆盖参数 =========
   parameter Integer N(min=2) = 40 "每侧节点数（体心数 Nw=N-1，一阶迎风默认 40）";
   parameter Integer nR(min=1) = 1 "壁面径向节点数";
-  parameter SI.Length L_total(min=1e-6) = 4.65 "有效换热管长（默认 4.65 m；短管对照可设 2.0 m）[m]";
+  parameter SI.Length L_total(min=1e-6) = 5.62 "有效换热管长（默认 5.62 m；短管对照可设 2.0 m）[m]";
   parameter SI.Length height_ab_shell = 0.0 "壳侧高差 z_in - z_out [m]（>0 自上而下；默认 0.0）";
   parameter SI.Length height_ab_tube = if counterCurrent then -height_ab_shell else height_ab_shell "管侧高差 z_in - z_out [m]（逆流默认取反，可手动覆盖）";
   parameter Boolean useFluidProfileInit = true "流体沿轴线性初温剖面初始化（默认开启）";
@@ -79,7 +79,7 @@ model test_IHX_Steady
     T_tube_in_start=T_tube_in,
     p_start=p_out)
     "被测 IHX"
-    annotation(Placement(transformation(extent={{-12,-11},{12,11}})));
+    annotation(Placement(transformation(origin={0,0}, extent={{-36,-36},{36,36}})));
 
   //========= 边界 =========
   Modelica.Fluid.Sources.MassFlowSource_T src_shell(
@@ -88,28 +88,28 @@ model test_IHX_Steady
     m_flow=m_flow_shell,
     T=T_shell_in)
     "壳侧入口：锁流量+温度"
-    annotation(Placement(transformation(origin={-58,-6.82199}, extent={{-10,-10},{10,10}})));
+    annotation(Placement(transformation(origin={-78,15.84}, extent={{-10,-10},{10,10}})));
   Modelica.Fluid.Sources.MassFlowSource_T src_tube(
     nPorts=1,
     redeclare package Medium = Medium_tube,
     m_flow=m_flow_tube,
     T=T_tube_in)
     "管侧入口：锁流量+温度"
-    annotation(Placement(transformation(origin={34,36}, extent={{10,-10},{-10,10}})));
+    annotation(Placement(transformation(origin={76,-54}, extent={{10,-10},{-10,10}})));
   Modelica.Fluid.Sources.Boundary_pT snk_shell(
     nPorts=1,
     redeclare package Medium = Medium_shell,
     p=p_out,
     T=T_shell_in - 100)
     "壳侧出口：定压"
-    annotation(Placement(transformation(origin={52,-6.82199}, extent={{10,-10},{-10,10}})));
+    annotation(Placement(transformation(origin={-78,-15.84}, extent={{-10,-10},{10,10}})));
   Modelica.Fluid.Sources.Boundary_pT snk_tube(
     nPorts=1,
     redeclare package Medium = Medium_tube,
     p=p_out,
     T=T_tube_in + 100)
     "管侧出口：定压"
-    annotation(Placement(transformation(origin={-44,40}, extent={{-10,-10},{10,10}})));
+    annotation(Placement(transformation(origin={76,54}, extent={{10,-10},{-10,10}})));
 
   //========= 验收量（便于 GetVarValueAt 直取） =========
   Real T_shell_out_C "壳侧出口温度 [degC]";
@@ -131,13 +131,13 @@ model test_IHX_Steady
 
 equation
   connect(src_shell.ports[1], ihx.shell_in)
-    annotation(Line(points={{-48,-6.82199},{-12.24,-6.82199}}, color={0,127,255}));
+    annotation(Line(points={{-68,15.84},{-36,15.84}}, color={0,127,255}));
   connect(ihx.shell_out, snk_shell.ports[1])
-    annotation(Line(points={{12.24,-6.82199},{42,-6.82199}}, color={0,127,255}));
+    annotation(Line(points={{-36,-15.84},{-68,-15.84}}, color={0,127,255}));
   connect(src_tube.ports[1], ihx.tube_in)
-    annotation(Line(points={{24,36},{21,36},{21,6.59801},{12.24,6.59801}}, color={0,127,255}));
+    annotation(Line(points={{66,-54},{0,-54},{0,-36}}, color={0,127,255}));
   connect(ihx.tube_out, snk_tube.ports[1])
-    annotation(Line(points={{-12.24,6.59801},{-15.44,6.59801},{-15.44,40},{-34,40}}, color={0,127,255}));
+    annotation(Line(points={{0,36},{0,54},{66,54}}, color={0,127,255}));
 
   T_shell_out_C = ihx.T_shell_out - 273.15;
   T_tube_out_C = ihx.T_tube_out - 273.15;

@@ -96,6 +96,15 @@ model FuelRodRadialUO2
   parameter SI.Temperature T_cool_start_vec[N] = T_clad_start_vec
     "各轴向段冷却剂参考初温向量 [K]"
     annotation(Dialog(tab = "功率与初始化", group = "初值"));
+  parameter Boolean useCustomNodeStart = false
+    "true=使用外部给定的精确节点初温矩阵；false=使用内部解析径向初温"
+    annotation(Evaluate = true, Dialog(tab = "功率与初始化", group = "初值"), choices(checkBox = true));
+  parameter SI.Temperature T_fuel_custom_start[N, nR_fuel] = fill(T_fuel_start, N, nR_fuel)
+    "外部给定的燃料节点初始温度矩阵 [K]"
+    annotation(Dialog(tab = "功率与初始化", group = "初值", enable = useCustomNodeStart));
+  parameter SI.Temperature T_clad_custom_start[N, nR_clad] = fill(T_clad_start, N, nR_clad)
+    "外部给定的包壳节点初始温度矩阵 [K]"
+    annotation(Dialog(tab = "功率与初始化", group = "初值", enable = useCustomNodeStart));
 
   //===========================================================================
   // 编译期派生几何、热阻因子与锁定参考质量（杜绝变密度质量不守恒）
@@ -271,19 +280,25 @@ model FuelRodRadialUO2
     "各轴向段燃料中心（或内孔壁）初始温度 [K]";
 
   final parameter SI.Temperature T_fuel_nodes_start[N, nR_fuel] =
-    {{if Q_init > 0.0 then
-        T_ps_init[i] + (q_lin_init[i] / (4.0 * Constants.pi * k_f_init[i])) * phi_f_init[j]
-      else
-        T_fuel_start_vec[i]
-      for j in 1:nR_fuel} for i in 1:N}
+    if useCustomNodeStart then
+      T_fuel_custom_start
+    else
+      {{if Q_init > 0.0 then
+          T_ps_init[i] + (q_lin_init[i] / (4.0 * Constants.pi * k_f_init[i])) * phi_f_init[j]
+        else
+          T_fuel_start_vec[i]
+        for j in 1:nR_fuel} for i in 1:N}
     "燃料节点初始温度矩阵 [K]";
   final parameter SI.Temperature T_clad_nodes_start[N, nR_clad] =
-    {{if Q_init > 0.0 then
-        T_co_init[i] + q_lin_init[i] * Modelica.Math.log(r_clad_out / r_c_mid[k])
-          / (2.0 * Constants.pi * k_c_init[i])
-      else
-        T_clad_start_vec[i]
-      for k in 1:nR_clad} for i in 1:N}
+    if useCustomNodeStart then
+      T_clad_custom_start
+    else
+      {{if Q_init > 0.0 then
+          T_co_init[i] + q_lin_init[i] * Modelica.Math.log(r_clad_out / r_c_mid[k])
+            / (2.0 * Constants.pi * k_c_init[i])
+        else
+          T_clad_start_vec[i]
+        for k in 1:nR_clad} for i in 1:N}
     "包壳节点初始温度矩阵 [K]";
 
   //===========================================================================

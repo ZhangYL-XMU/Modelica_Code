@@ -8,11 +8,11 @@ model ElectromagneticPump_ALIP
   import SFR_Stirling.Fluid.Utilities.PressureDrop;
 
   //===========================================================================
-  // 介质与状态变量自动分支（全兼容 Sodium / ConstantPropertyLiquidSodium / Sodium_table）
+  // 介质与状态变量自动分支（全兼容 Sodium_IAEA / Sodium / ConstantPropertyLiquidSodium / Sodium_table）
   //===========================================================================
-  replaceable package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium
+  replaceable package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA
     constrainedby Modelica.Media.Interfaces.PartialMedium
-    "液态金属介质（默认变物性液态钠 Sodium）"
+    "液态金属介质（默认 IAEA 变物性液态钠 Sodium_IAEA）"
     annotation(choicesAllMatching = true);
 
   final parameter Boolean use_h_state =

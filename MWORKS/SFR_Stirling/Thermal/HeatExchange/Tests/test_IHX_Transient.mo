@@ -6,7 +6,7 @@ model test_IHX_Transient
   annotation(__MWORKS(version="26.1.3"),
     experiment(Algorithm=Dassl, InlineIntegrator=false, InlineStepSize=false, Interval=0.1,
       StartTime=0, StopTime=420, StoreEventValue=0, Tolerance=0.0001),
-    Diagram(coordinateSystem(extent={{-100,-100},{100,100}}, grid={2,2})),
+    Diagram(coordinateSystem(extent={{-125,-185},{125,85}}, grid={2,2})),
     Documentation(info="<html>
 <p>瞬态验收台。前 t_step=120 s 为稳态平台（自均匀初值松弛），之后施加扰动：</p>
 <ul>
@@ -32,7 +32,7 @@ model test_IHX_Transient
   //========= 可覆盖参数 =========
   parameter Integer N(min=2) = 40 "每侧节点数（体心数 Nw=N-1，一阶迎风默认 40）";
   parameter Integer nR(min=1) = 1 "壁面径向节点数";
-  parameter SI.Length L_total(min=1e-6) = 4.65 "有效换热管长（默认 4.65 m；短管对照可设 2.0 m）[m]";
+  parameter SI.Length L_total(min=1e-6) = 5.62 "有效换热管长（默认 5.62 m；短管对照可设 2.0 m）[m]";
   parameter SI.Length height_ab_shell = 0.0 "壳侧高差 z_in - z_out [m]（>0 自上而下；默认 0.0）";
   parameter SI.Length height_ab_tube = if counterCurrent then -height_ab_shell else height_ab_shell "管侧高差 z_in - z_out [m]（逆流默认取反，可手动覆盖）";
   parameter Boolean useFluidProfileInit = true "流体沿轴线性初温剖面初始化（默认开启）";
@@ -88,7 +88,7 @@ model test_IHX_Transient
     T_tube_in_start=T_tube_in,
     p_start=p_out)
     "被测 IHX"
-    annotation(Placement(transformation(extent={{-12,-11},{12,11}})));
+    annotation(Placement(transformation(origin={0,0}, extent={{-36,-36},{36,36}})));
 
   //========= 边界（入口由激励驱动） =========
   Modelica.Fluid.Sources.MassFlowSource_T src_shell(
@@ -99,7 +99,7 @@ model test_IHX_Transient
     m_flow=m_flow_shell,
     T=T_shell_in)
     "壳侧入口"
-    annotation(Placement(transformation(origin={-58,-6.82199}, extent={{-10,-10},{10,10}})));
+    annotation(Placement(transformation(origin={-72,15.84}, extent={{-10,-10},{10,10}})));
   Modelica.Fluid.Sources.MassFlowSource_T src_tube(
     nPorts=1,
     redeclare package Medium = Medium_tube,
@@ -108,51 +108,51 @@ model test_IHX_Transient
     m_flow=m_flow_tube,
     T=T_tube_in)
     "管侧入口"
-    annotation(Placement(transformation(origin={34,36}, extent={{10,-10},{-10,10}})));
+    annotation(Placement(transformation(origin={72,-54}, extent={{10,-10},{-10,10}})));
   Modelica.Fluid.Sources.Boundary_pT snk_shell(
     nPorts=1,
     redeclare package Medium = Medium_shell,
     p=p_out,
     T=T_shell_in - 100)
     "壳侧出口：定压"
-    annotation(Placement(transformation(origin={52,-6.82199}, extent={{10,-10},{-10,10}})));
+    annotation(Placement(transformation(origin={-72,-15.84}, extent={{-10,-10},{10,10}})));
   Modelica.Fluid.Sources.Boundary_pT snk_tube(
     nPorts=1,
     redeclare package Medium = Medium_tube,
     p=p_out,
     T=T_tube_in + 100)
     "管侧出口：定压"
-    annotation(Placement(transformation(origin={-44,40}, extent={{-10,-10},{10,10}})));
+    annotation(Placement(transformation(origin={72,54}, extent={{10,-10},{-10,10}})));
 
   Modelica.Blocks.Sources.RealExpression m_shell_cmd(y=
     m_flow_shell*(if shellFlowDecay then max(flowFloor, exp(-max(time - t_step, 0)/tau_decay))
                   else 1 + dm_shell_frac*f_step))
-    "壳侧流量指令" annotation(Placement(transformation(origin={-88,6}, extent={{-10,-10},{10,10}})));
+    "壳侧流量指令" annotation(Placement(transformation(origin={-106,30}, extent={{-10,-10},{10,10}})));
   Modelica.Blocks.Sources.RealExpression T_shell_cmd(y=T_shell_in + dT_shell_in*f_step)
-    "壳侧入口温度指令" annotation(Placement(transformation(origin={-88,-14}, extent={{-10,-10},{10,10}})));
+    "壳侧入口温度指令" annotation(Placement(transformation(origin={-106,4}, extent={{-10,-10},{10,10}})));
   Modelica.Blocks.Sources.RealExpression m_tube_cmd(y=m_flow_tube*(1 + dm_tube_frac*f_step))
-    "管侧流量指令" annotation(Placement(transformation(origin={72,50}, extent={{10,-10},{-10,10}})));
+    "管侧流量指令" annotation(Placement(transformation(origin={106,-40}, extent={{10,-10},{-10,10}})));
   Modelica.Blocks.Sources.RealExpression T_tube_cmd(y=T_tube_in + dT_tube_in*f_step)
-    "管侧入口温度指令" annotation(Placement(transformation(origin={72,30}, extent={{10,-10},{-10,10}})));
+    "管侧入口温度指令" annotation(Placement(transformation(origin={106,-66}, extent={{10,-10},{-10,10}})));
 
   //========= 积分能量闭合 =========
   Modelica.Blocks.Sources.RealExpression qdiff_expr(y=ihx.Q_shell_h - ihx.Q_tube_h)
-    annotation(Placement(transformation(origin={-60,-60}, extent={{-10,-10},{10,10}})));
+    annotation(Placement(transformation(origin={-72,-62}, extent={{-10,-10},{10,10}})));
   Modelica.Blocks.Sources.RealExpression qwall_expr(y=ihx.Q_wall_storage)
-    annotation(Placement(transformation(origin={-60,-80}, extent={{-10,-10},{10,10}})));
+    annotation(Placement(transformation(origin={-72,-96}, extent={{-10,-10},{10,10}})));
   Modelica.Blocks.Sources.RealExpression qtube_expr(y=ihx.Q_tube_h)
-    annotation(Placement(transformation(origin={-60,-100}, extent={{-10,-10},{10,10}})));
+    annotation(Placement(transformation(origin={-72,-130}, extent={{-10,-10},{10,10}})));
   Modelica.Blocks.Continuous.Integrator int_qdiff(initType=Modelica.Blocks.Types.Init.InitialState, y_start=0)
-    annotation(Placement(transformation(origin={-30,-60}, extent={{-10,-10},{10,10}})));
+    annotation(Placement(transformation(origin={-40,-62}, extent={{-10,-10},{10,10}})));
   Modelica.Blocks.Continuous.Integrator int_qwall(initType=Modelica.Blocks.Types.Init.InitialState, y_start=0)
-    annotation(Placement(transformation(origin={-30,-80}, extent={{-10,-10},{10,10}})));
+    annotation(Placement(transformation(origin={-40,-96}, extent={{-10,-10},{10,10}})));
   Modelica.Blocks.Continuous.Integrator int_qtube(initType=Modelica.Blocks.Types.Init.InitialState, y_start=0)
-    annotation(Placement(transformation(origin={-30,-100}, extent={{-10,-10},{10,10}})));
+    annotation(Placement(transformation(origin={-40,-130}, extent={{-10,-10},{10,10}})));
   Modelica.Blocks.Sources.RealExpression qfluid_expr(y=ihx.Q_fluid_storage)
     "流体储能率（控制方程实际计入，兼容 energyDynamics_fluid=SteadyState）"
-    annotation(Placement(transformation(origin={-60,-120}, extent={{-10,-10},{10,10}})));
+    annotation(Placement(transformation(origin={-72,-164}, extent={{-10,-10},{10,10}})));
   Modelica.Blocks.Continuous.Integrator int_qfluid(initType=Modelica.Blocks.Types.Init.InitialState, y_start=0)
-    annotation(Placement(transformation(origin={-30,-120}, extent={{-10,-10},{10,10}})));
+    annotation(Placement(transformation(origin={-40,-164}, extent={{-10,-10},{10,10}})));
 
   //========= 验收量 =========
   Real f_step "扰动进度 0→1";
@@ -167,25 +167,25 @@ model test_IHX_Transient
 
 equation
   connect(src_shell.ports[1], ihx.shell_in)
-    annotation(Line(points={{-48,-6.82199},{-12.24,-6.82199}}, color={0,127,255}));
+    annotation(Line(points={{-62,15.84},{-36,15.84}}, color={0,127,255}));
   connect(ihx.shell_out, snk_shell.ports[1])
-    annotation(Line(points={{12.24,-6.82199},{42,-6.82199}}, color={0,127,255}));
+    annotation(Line(points={{-36,-15.84},{-62,-15.84}}, color={0,127,255}));
   connect(src_tube.ports[1], ihx.tube_in)
-    annotation(Line(points={{24,36},{21,36},{21,6.59801},{12.24,6.59801}}, color={0,127,255}));
+    annotation(Line(points={{62,-54},{0,-54},{0,-36}}, color={0,127,255}));
   connect(ihx.tube_out, snk_tube.ports[1])
-    annotation(Line(points={{-12.24,6.59801},{-15.44,6.59801},{-15.44,40},{-34,40}}, color={0,127,255}));
+    annotation(Line(points={{0,36},{0,54},{62,54}}, color={0,127,255}));
   connect(m_shell_cmd.y, src_shell.m_flow_in)
-    annotation(Line(points={{-77,6},{-72,6},{-72,1.17801},{-70,1.17801}}, color={0,0,127}));
+    annotation(Line(points={{-95,30},{-88,30},{-88,23.84},{-84,23.84}}, color={0,0,127}));
   connect(T_shell_cmd.y, src_shell.T_in)
-    annotation(Line(points={{-77,-14},{-72,-14},{-72,-2.82199},{-70,-2.82199}}, color={0,0,127}));
+    annotation(Line(points={{-95,4},{-88,4},{-88,19.84},{-84,19.84}}, color={0,0,127}));
   connect(m_tube_cmd.y, src_tube.m_flow_in)
-    annotation(Line(points={{61,50},{50,50},{50,44},{46,44}}, color={0,0,127}));
+    annotation(Line(points={{95,-40},{88,-40},{88,-46},{84,-46}}, color={0,0,127}));
   connect(T_tube_cmd.y, src_tube.T_in)
-    annotation(Line(points={{61,30},{50,30},{50,40},{46,40}}, color={0,0,127}));
-  connect(qdiff_expr.y, int_qdiff.u) annotation(Line(points={{-49,-60},{-42,-60}}, color={0,0,127}));
-  connect(qwall_expr.y, int_qwall.u) annotation(Line(points={{-49,-80},{-42,-80}}, color={0,0,127}));
-  connect(qtube_expr.y, int_qtube.u) annotation(Line(points={{-49,-100},{-42,-100}}, color={0,0,127}));
-  connect(qfluid_expr.y, int_qfluid.u) annotation(Line(points={{-49,-120},{-42,-120}}, color={0,0,127}));
+    annotation(Line(points={{95,-66},{88,-66},{88,-50},{84,-50}}, color={0,0,127}));
+  connect(qdiff_expr.y, int_qdiff.u) annotation(Line(points={{-61,-62},{-52,-62}}, color={0,0,127}));
+  connect(qwall_expr.y, int_qwall.u) annotation(Line(points={{-61,-96},{-52,-96}}, color={0,0,127}));
+  connect(qtube_expr.y, int_qtube.u) annotation(Line(points={{-61,-130},{-52,-130}}, color={0,0,127}));
+  connect(qfluid_expr.y, int_qfluid.u) annotation(Line(points={{-61,-164},{-52,-164}}, color={0,0,127}));
 
   f_step = if time <= t_step then 0
            elseif time >= t_step + t_ramp then 1

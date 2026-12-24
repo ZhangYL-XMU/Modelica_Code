@@ -2,9 +2,10 @@ within SFR_Stirling.Structure.SecondLoop;
 model v2_Detail "逐转斯特林耦合二回路"
   extends SFR_Stirling.Structure.SecondLoop.v2(
     redeclare SFR_Stirling.Stirling.StirlingEngine.DA_Engine_v2 powerConversion(
-      P_m = 1.490e7,
-      T_wh_start = 702.51,
-      T_wc_start = 314.86));
+      P_m = 1.47894e7,
+      T_wh_start = 701.1391435718543,
+      T_wc_start = 306.1613835550514,
+      tau_load_start = 1847.445424));
 
   annotation(
     __MWORKS(version = "26.6.0"),

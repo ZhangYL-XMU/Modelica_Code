@@ -36,8 +36,8 @@ model IHX
   parameter Integer n_tubes_unit(min=1) = 360 "每台换热管根数" 
     annotation(Dialog(group="几何"));
   final parameter Integer n_tubes = n_units*n_tubes_unit "并联管总数（pipe n_pipe，每管流量=总流量/n_tubes）";
-  parameter SI.Length L_total(min=1e-6) = 4.65
-    "换热管/壳程有效长度（保留真实 316 管壁径向导热阻力与 CF=1.0，按 550/440↔430/530℃ 额定换热量标定为 4.65 m；可按需设为 2.0 m 作短管对照）[m]" 
+  parameter SI.Length L_total(min=1e-6) = 5.62
+    "换热管/壳程有效长度（保留真实 316 管壁径向导热阻力与 CF=1.0，按 440℃ 一次出口与 40 MW 额定换热量标定为 5.62 m；可按需设为 2.0 m 作短管对照）[m]" 
     annotation(Dialog(group="几何"));
   parameter SI.Length height_ab_shell = 0.0
     "壳侧（一次侧）高差 z_in - z_out [m]（>0 表示自上而下流、重力助推；默认 0.0 不计重力静压；启用全回路自然循环时按真实垂直安装高度填写，并须保证全回路 ΣΔz=0）" 
@@ -138,37 +138,48 @@ model IHX
   final parameter SI.Temperature T_tube_start = 0.5*(T_tube_in_start + T_tube_out_start)
     "管侧流体均匀初温（useFluidProfileInit=false 时使用）[K]";
   final parameter SI.Temperature T_wall_start = 0.5*(T_shell_start + T_tube_start) "壁面平均初温 [K]";
-  final parameter SI.Temperature T_wall_start_vec[N - 1] =
+  parameter SI.Temperature T_wall_start_vec[N - 1] =
     {0.5*((T_shell_in_start + (T_shell_out_start - T_shell_in_start)*(j - 0.5)/(N - 1))
       + (if counterCurrent then 
            T_tube_out_start + (T_tube_in_start - T_tube_out_start)*(j - 0.5)/(N - 1) 
          else 
            T_tube_in_start + (T_tube_out_start - T_tube_in_start)*(j - 0.5)/(N - 1))) for j in 1:N - 1}
-    "壁面沿轴向（自壳程进口起）线性初温剖面，逆流/并流自动取向 [K]";
+    "壁面沿轴向（自壳程进口起）线性初温剖面，逆流/并流自动取向 [K]"
+    annotation(Dialog(tab="初始化"));
   final parameter SI.MassFlowRate m_flow_shell_start = m_flow_shell_design/n_tubes "壳侧单管初始质量流量 [kg/s]";
   final parameter SI.MassFlowRate m_flow_tube_start = m_flow_tube_design/n_tubes "管侧单管初始质量流量 [kg/s]";
-  final parameter SI.Temperature T_shell_start_vec[N - 1] =
+  parameter SI.Temperature T_shell_start_vec[N - 1] =
     {T_shell_in_start + (T_shell_out_start - T_shell_in_start)*(j - 0.5)/(N - 1) for j in 1:N - 1}
-    "壳侧体心沿流向初始温度剖面（自壳程进口起，直接按温度初始化避免编译期焓反演） [K]";
-  final parameter SI.Temperature T_tube_start_vec[N - 1] =
+    "壳侧体心沿流向初始温度剖面（自壳程进口起，直接按温度初始化避免编译期焓反演） [K]"
+    annotation(Dialog(tab="初始化"));
+  parameter SI.Temperature T_tube_start_vec[N - 1] =
     {T_tube_in_start + (T_tube_out_start - T_tube_in_start)*(j - 0.5)/(N - 1) for j in 1:N - 1}
-    "管侧体心沿流向初始温度剖面（自管程进口起） [K]";
+    "管侧体心沿流向初始温度剖面（自管程进口起） [K]"
+    annotation(Dialog(tab="初始化"));
 
-  //========= 四个 MSL 流体端口（一次侧=壳程 a/b，二次侧=管程 a/b） =========
+  //========= 四个 MSL 流体端口（原生立式固定管板管壳式：左壳侧上进下出、上下封头正中管侧底进顶出） =========
   Modelica.Fluid.Interfaces.FluidPort_a shell_in(redeclare package Medium = Medium_shell)
-    "一次侧（壳程）进口：550℃" 
-    annotation(Placement(transformation(origin={-102,-62.0181}, extent={{-10,-10},{10,10}})));
+    "一次侧（壳程）进口：左上筒壁（紧贴上管板下方），550℃"
+    annotation(Placement(
+      transformation(origin={-100,44}, extent={{-10,-10},{10,10}}),
+      iconTransformation(origin={-100,44}, extent={{-10,-10},{10,10}})));
   Modelica.Fluid.Interfaces.FluidPort_b shell_out(redeclare package Medium = Medium_shell)
-    "一次侧（壳程）出口：440℃（设计值；物理可达值见验证）" 
-    annotation(Placement(transformation(origin={102,-62.0181}, extent={{-10,-10},{10,10}})));
+    "一次侧（壳程）出口：左下筒壁（紧贴下管板上方），440℃"
+    annotation(Placement(
+      transformation(origin={-100,-44}, extent={{-10,-10},{10,10}}),
+      iconTransformation(origin={-100,-44}, extent={{-10,-10},{10,10}})));
   Modelica.Fluid.Interfaces.FluidPort_a tube_in(redeclare package Medium = Medium_tube)
-    "二次侧（管程）进口：430℃（+x 侧，逆流时与壳侧反向）" 
-    annotation(Placement(transformation(origin={102,59.9819}, extent={{-10,-10},{10,10}})));
+    "二次侧（管程）进口：下封头底端正中轴向进，430℃"
+    annotation(Placement(
+      transformation(origin={0,-100}, extent={{-10,-10},{10,10}}),
+      iconTransformation(origin={0,-100}, extent={{-10,-10},{10,10}})));
   Modelica.Fluid.Interfaces.FluidPort_b tube_out(redeclare package Medium = Medium_tube)
-    "二次侧（管程）出口：530℃（−x 侧）" 
-    annotation(Placement(transformation(origin={-102,59.9819}, extent={{-10,-10},{10,10}})));
+    "二次侧（管程）出口：上封头顶端正中轴向出，530℃"
+    annotation(Placement(
+      transformation(origin={0,100}, extent={{-10,-10},{10,10}}),
+      iconTransformation(origin={0,100}, extent={{-10,-10},{10,10}})));
 
-  //========= 主体：壳侧 pipe_upwind + 管侧 pipe_upwind + 可替换径向壁 + 索引配对 =========
+  //========= 主体：壳侧 pipe_upwind（左↓）+ 径向壁（中）+ 索引配对 + 管侧 pipe_upwind（右↑） =========
   SFR_Stirling.Fluid.Pipes.pipe_upwind shell(
     N=N,
     redeclare package Medium = Medium_shell,
@@ -190,8 +201,8 @@ model IHX
     momentumDynamics=momentumDynamics_shell,
     energyDynamics=energyDynamics_fluid,
     allowFlowReversal=allowFlowReversal)
-    "一次侧壳程（一回路放射性钠，放热，新版一阶迎风 pipe_upwind）" 
-    annotation(Placement(transformation(origin={0,-62}, extent={{-10,-10},{10,10}})));
+    "一次侧壳程（一回路放射性钠，自上而下放热，新版一阶迎风 pipe_upwind）"
+    annotation(Placement(transformation(origin={-56,0}, extent={{-12,-12},{12,12}}, rotation=-90)));
 
   SFR_Stirling.Fluid.Pipes.pipe_upwind tube(
     N=N,
@@ -214,8 +225,8 @@ model IHX
     momentumDynamics=momentumDynamics_tube,
     energyDynamics=energyDynamics_fluid,
     allowFlowReversal=allowFlowReversal)
-    "二次侧管程（二回路中间钠，吸热，新版一阶迎风 pipe_upwind）" 
-    annotation(Placement(transformation(origin={0,59.9819}, extent={{-10,-10},{10,10}}, rotation=180)));
+    "二次侧管程（二回路中间钠，自下而上吸热，新版一阶迎风 pipe_upwind）"
+    annotation(Placement(transformation(origin={56,0}, extent={{-12,-12},{12,12}}, rotation=90)));
 
   Wall wall(
     redeclare package Material = WallMaterial,
@@ -233,14 +244,14 @@ model IHX
     R_foul_out=R_foul_out,
     useHomotopy=useHomotopy,
     useConstantProperties=useConstantProperties)
-    "径向壁：port_a=管侧内表面(r_in)，port_b=壳侧外表面(r_out)；壁段索引=自壳程进口起的轴向位置" 
-    annotation(Placement(transformation(origin={0,-8}, extent={{-10,-10},{10,10}}, rotation=270)));
+    "径向壁：port_a=管侧内表面(r_in)，port_b=壳侧外表面(r_out)；壁段索引=自壳程进口起的轴向位置"
+    annotation(Placement(transformation(origin={-14,0}, extent={{-12,-12},{12,12}}, rotation=180)));
 
   SFR_Stirling.Thermal.HeatExchange.CounterFlowPair cf(
     n=N - 1,
     counterCurrent=counterCurrent)
-    "索引配对（逆流时管侧第 i 段 ↔ 壁/壳侧第 n−(i−1) 段，保证同一轴向位置配对；并流为恒等）" 
-    annotation(Placement(transformation(origin={0,29.4864}, extent={{-10,-10},{10,10}}, rotation=90)));
+    "索引配对（逆流时管侧第 i 段 ↔ 壁/壳侧第 n−(i−1) 段，保证同一轴向位置配对；并流为恒等）"
+    annotation(Placement(transformation(origin={22,0}, extent={{-10,-10},{10,10}})));
 
   //========= 结果观察（兼容旧变量名） =========
   SI.Temperature T_shell_out "壳侧出口流体温度 [K]";
@@ -313,24 +324,24 @@ equation
   assert(r_tube_in > 0 and r_tube_out > r_tube_in, "IHX：管径/壁厚不合法（需 0<r_in<r_out）", level=AssertionLevel.error);
   assert(abs(height_ab_shell) <= L_total + 1e-9 and abs(height_ab_tube) <= L_total + 1e-9, "IHX：高差绝对值 |height_ab| 不能大于管道总长 L_total", level=AssertionLevel.error);
 
-  // -------- 四个 MSL 流体端口 --------
-  connect(shell.portA, shell_in) 
-    annotation(Line(points={{-9.9777,-62.0181},{-102,-62.0181}}, color={0,127,255}));
-  connect(shell.portB, shell_out) 
-    annotation(Line(points={{10,-62},{102,-62.0181}}, color={0,127,255}));
-  connect(tube.portA, tube_in) 
-    annotation(Line(points={{9.9777,59.9819},{102,59.9819}}, color={0,127,255}));
-  connect(tube.portB, tube_out) 
-    annotation(Line(points={{-10,59.9819},{-102,59.9819}}, color={0,127,255}));
+  // -------- 四个 MSL 流体端口（原生立式 Diagram 正交连线） --------
+  connect(shell.portA, shell_in)
+    annotation(Line(points={{-56,12},{-56,44},{-100,44}}, color={0,127,255}));
+  connect(shell.portB, shell_out)
+    annotation(Line(points={{-56,-12},{-56,-44},{-100,-44}}, color={0,127,255}));
+  connect(tube.portA, tube_in)
+    annotation(Line(points={{56,-12},{56,-100},{0,-100}}, color={0,127,255}));
+  connect(tube.portB, tube_out)
+    annotation(Line(points={{56,12},{56,100},{0,100}}, color={0,127,255}));
 
   // -------- 热端口拓扑（port_a=管侧内表面，port_b=壳侧外表面） --------
-  // 管侧 pipe.wall → 索引配对 → wall.port_a（管侧内表面）；wall.port_b（壳侧外表面）→ 壳侧 pipe.wall
-  connect(tube.wall, cf.port_b) 
-    annotation(Line(points={{0,56.2},{0,39.5}}, color={191,0,0}));
-  connect(cf.port_a, wall.port_a) 
-    annotation(Line(points={{0,19.5},{0,3}}, color={191,0,0}));
-  connect(wall.port_b, shell.wall) 
-    annotation(Line(points={{0,-19},{0,-58.2}}, color={191,0,0}));
+  // 壳侧(左) → wall.port_b(左) — wall.port_a(右) → cf.port_a(左) — cf.port_b(右) → 管侧(右)
+  connect(tube.wall, cf.port_b)
+    annotation(Line(points={{51.44,0},{32,0}}, color={191,0,0}));
+  connect(cf.port_a, wall.port_a)
+    annotation(Line(points={{12,0},{-0.8,0}}, color={191,0,0}));
+  connect(wall.port_b, shell.wall)
+    annotation(Line(points={{-27.2,0},{-51.44,0}}, color={191,0,0}));
 
   // -------- 反向流预警（未启用 allowFlowReversal 时仅正向流有效） --------
   assert(allowFlowReversal or shell_in.m_flow > -1e-3*m_flow_shell_design, "IHX：壳侧出现反向流，当前未启用双向流（allowFlowReversal=false），结果可能无效", level=AssertionLevel.warning);
@@ -417,156 +428,154 @@ equation
     Diagram(coordinateSystem(extent={{-100,-100},{100,100}}, grid={2,2})),
     experiment(Algorithm=Dassl, InlineIntegrator=false, InlineStepSize=false, Interval=0.01,
       StartTime=0, StopTime=100, StoreEventValue=0, Tolerance=0.0001),
-    Icon(coordinateSystem(extent={{-100,-100},{100,100}},
-grid={2,2}),graphics = {Rectangle(origin={0,0},
-lineColor={50,65,85},
-fillColor={165,178,194},
-fillPattern=FillPattern.Solid,
-lineThickness=1,
-extent={{-92,90},{92,-90}},
-radius=20), Rectangle(origin={0,0},
-lineColor={145,45,25},
-fillColor={252,186,154},
-fillPattern=FillPattern.Solid,
-lineThickness=0.5,
-extent={{-84,82},{84,-82}},
-radius=14), Rectangle(origin={-91,-62},
-lineColor={135,35,20},
-fillColor={224,78,42},
-fillPattern=FillPattern.HorizontalCylinder,
-lineThickness=0.5,
-extent={{-9,10},{9,-10}}), Rectangle(origin={91,-62},
-lineColor={135,35,20},
-fillColor={236,128,68},
-fillPattern=FillPattern.HorizontalCylinder,
-lineThickness=0.5,
-extent={{-9,10},{9,-10}}), Rectangle(origin={-29.5,-19},
-lineColor={75,90,108},
-fillColor={145,158,174},
-fillPattern=FillPattern.Solid,
-extent={{-2.5,63},{2.5,-63}}), Rectangle(origin={0,21},
-lineColor={75,90,108},
-fillColor={145,158,174},
-fillPattern=FillPattern.Solid,
-extent={{-2.5,61},{2.5,-61}}), Rectangle(origin={29.5,-19},
-lineColor={75,90,108},
-fillColor={145,158,174},
-fillPattern=FillPattern.Solid,
-extent={{-2.5,63},{2.5,-63}}), Rectangle(origin={86.5,60},
-lineColor={20,75,155},
-fillColor={48,142,232},
-fillPattern=FillPattern.HorizontalCylinder,
-lineThickness=0.5,
-extent={{-13.5,10},{13.5,-10}}), Rectangle(origin={-86.5,60},
-lineColor={20,75,155},
-fillColor={96,178,246},
-fillPattern=FillPattern.HorizontalCylinder,
-lineThickness=0.5,
-extent={{-13.5,10},{13.5,-10}}), Rectangle(origin={-68,15},
-lineColor={50,68,90},
-fillColor={140,155,174},
-fillPattern=FillPattern.Solid,
-lineThickness=0.5,
-extent={{-11,58},{11,-58}},
-radius=6), Rectangle(origin={-68,15},
-lineColor={25,85,165},
-fillColor={82,168,242},
-fillPattern=FillPattern.Solid,
-extent={{-6,53},{6,-53}},
-radius=3), Rectangle(origin={68,15},
-lineColor={50,68,90},
-fillColor={140,155,174},
-fillPattern=FillPattern.Solid,
-lineThickness=0.5,
-extent={{-11,58},{11,-58}},
-radius=6), Rectangle(origin={68,15},
-lineColor={25,85,165},
-fillColor={52,145,232},
-fillPattern=FillPattern.Solid,
-extent={{-6,53},{6,-53}},
-radius=3), Rectangle(origin={0,38},
-lineColor={58,72,90},
-fillColor={160,174,190},
-fillPattern=FillPattern.Solid,
-lineThickness=0.4,
-extent={{-60,8},{60,-8}}), Rectangle(origin={0,38},
-lineColor={30,95,180},
-fillColor={66,156,240},
-fillPattern=FillPattern.HorizontalCylinder,
-extent={{-63,4},{63,-4}}), Rectangle(origin={0,14},
-lineColor={58,72,90},
-fillColor={160,174,190},
-fillPattern=FillPattern.Solid,
-lineThickness=0.4,
-extent={{-60,8},{60,-8}}), Rectangle(origin={0,14},
-lineColor={30,95,180},
-fillColor={66,156,240},
-fillPattern=FillPattern.HorizontalCylinder,
-extent={{-63,4},{63,-4}}), Rectangle(origin={0,-10},
-lineColor={58,72,90},
-fillColor={160,174,190},
-fillPattern=FillPattern.Solid,
-lineThickness=0.4,
-extent={{-60,8},{60,-8}}), Rectangle(origin={0,-10},
-lineColor={30,95,180},
-fillColor={66,156,240},
-fillPattern=FillPattern.HorizontalCylinder,
-extent={{-63,4},{63,-4}}), Rectangle(origin={0,-34},
-lineColor={58,72,90},
-fillColor={160,174,190},
-fillPattern=FillPattern.Solid,
-lineThickness=0.4,
-extent={{-60,8},{60,-8}}), Rectangle(origin={0,-34},
-lineColor={30,95,180},
-fillColor={66,156,240},
-fillPattern=FillPattern.HorizontalCylinder,
-extent={{-63,4},{63,-4}}), Rectangle(origin={-60,14},
-lineColor={45,60,80},
-fillColor={125,140,158},
-fillPattern=FillPattern.Solid,
-lineThickness=0.4,
-extent={{-3,59},{3,-59}}), Rectangle(origin={60,15},
-lineColor={45,60,80},
-fillColor={125,140,158},
-fillPattern=FillPattern.Solid,
-lineThickness=0.4,
-extent={{-3,59},{3,-59}}), Line(origin={0,0},
-points={{-82,-62},{-44,-62},{-44,63},{-15,63},{-15,-62},{15,-62},{15,63},{44,63},{44,-62},{82,-62}},
-color={190,38,18},
-pattern=LinePattern.DashDot,
-thickness=0.65), Polygon(origin={0,0},
-lineColor={135,25,10},
-fillColor={205,45,20},
-fillPattern=FillPattern.Solid,
-points={{-58,-62},{-72,-55},{-72,-69},{-58,-62}}), Polygon(origin={0,0},
-lineColor={135,25,10},
-fillColor={205,45,20},
-fillPattern=FillPattern.Solid,
-points={{78,-62},{64,-55},{64,-69},{78,-62}}), Polygon(origin={0,0},
-lineColor={15,55,115},
-fillColor={255,255,255},
-fillPattern=FillPattern.Solid,
-points={{-28,14},{-10,21},{-10,17},{26,17},{26,11},{-10,11},{-10,7},{-28,14}}), Polygon(origin={0,0},
-lineColor={15,55,115},
-fillColor={255,255,255},
-fillPattern=FillPattern.Solid,
-points={{-28,-10},{-10,-3},{-10,-7},{26,-7},{26,-13},{-10,-13},{-10,-17},{-28,-10}}), Polygon(origin={0,0},
-lineColor={15,55,115},
-fillColor={255,255,255},
-fillPattern=FillPattern.Solid,
-points={{-92,60},{-80,66},{-80,54},{-92,60}}), Polygon(origin={0,0},
-lineColor={15,55,115},
-fillColor={255,255,255},
-fillPattern=FillPattern.Solid,
-points={{80,60},{92,66},{92,54},{80,60}}), Text(origin={0,117},
-lineColor={0,0,128},
-extent={{-90,15},{90,-15}},
-textString="%name",
-textColor={0,0,128}), Text(origin={0,-117},
-lineColor={55,75,105},
-extent={{-90,15},{90,-15}},
-textString="IHX",
-textColor={55,75,105})}),
+    Icon(coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},{100,100}}, grid={2,2}), graphics={
+      // 1. 管程顶/底轴向接管短节（tube_out 顶封头正中 {0,+100}，tube_in 底封头正中 {0,-100}）
+      Rectangle(
+        extent={{-11,100},{11,76}},
+        lineColor={20,75,155},
+        lineThickness=0.5,
+        fillColor={96,178,246},
+        fillPattern=FillPattern.VerticalCylinder),
+      Rectangle(
+        extent={{-11,-76},{11,-100}},
+        lineColor={20,75,155},
+        lineThickness=0.5,
+        fillColor={48,142,232},
+        fillPattern=FillPattern.VerticalCylinder),
+      // 2. 壳程左侧壁进/出接管短节（shell_in {-100,+44}，shell_out {-100,-44}，位于上下全径管板之间）
+      Rectangle(
+        extent={{-100,53},{-60,35}},
+        lineColor={135,35,20},
+        lineThickness=0.5,
+        fillColor={224,78,42},
+        fillPattern=FillPattern.HorizontalCylinder),
+      Rectangle(
+        extent={{-100,-35},{-60,-53}},
+        lineColor={135,35,20},
+        lineThickness=0.5,
+        fillColor={236,128,68},
+        fillPattern=FillPattern.HorizontalCylinder),
+      // 3. 立式不锈钢圆柱容器外壳（上下拱形封头 + 中间圆柱筒身）
+      Rectangle(
+        extent={{-68,86},{68,-86}},
+        radius=26,
+        lineColor={50,65,85},
+        lineThickness=1.0,
+        fillColor={165,178,194},
+        fillPattern=FillPattern.Solid),
+      // 4. 上/下封头蓝钠管箱（被上下全径管板与中间红钠壳腔彻底隔离）
+      Rectangle(
+        extent={{-60,80},{60,60}},
+        radius=18,
+        lineColor={25,85,165},
+        lineThickness=0.35,
+        fillColor={82,168,242},
+        fillPattern=FillPattern.Solid),
+      Rectangle(
+        extent={{-60,-60},{60,-80}},
+        radius=18,
+        lineColor={25,85,165},
+        lineThickness=0.35,
+        fillColor={52,145,232},
+        fillPattern=FillPattern.Solid),
+      // 5. 中间暖红一次侧液钠壳腔（严密夹在上下全径管板 y=±58 之间，全方位包裹 4 根竖直管束）
+      Rectangle(
+        extent={{-62,58},{62,-58}},
+        lineColor={145,45,25},
+        lineThickness=0.45,
+        fillColor={252,186,154},
+        fillPattern=FillPattern.Solid),
+      // 6. 三块水平交错弓形折流板（左-右-左，4 程壳侧横流，与壳程进出口严格匹配零穿板）
+      Rectangle(
+        extent={{-62,31},{34,27}},
+        lineColor={75,90,108},
+        lineThickness=0.25,
+        fillColor={145,158,174},
+        fillPattern=FillPattern.Solid),
+      Rectangle(
+        extent={{-34,2},{62,-2}},
+        lineColor={75,90,108},
+        lineThickness=0.25,
+        fillColor={145,158,174},
+        fillPattern=FillPattern.Solid),
+      Rectangle(
+        extent={{-62,-27},{34,-31}},
+        lineColor={75,90,108},
+        lineThickness=0.25,
+        fillColor={145,158,174},
+        fillPattern=FillPattern.Solid),
+      // 7. 4 根贯穿上下管板的竖直 AISI 316 换热管束（灰钢管壁 + 内部蓝钠芯，被红钠壳腔包裹）
+      Rectangle(extent={{-39,63},{-27,-63}}, lineColor={58,72,90}, lineThickness=0.4, fillColor={160,174,190}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-36,65},{-30,-65}}, lineColor={30,95,180}, lineThickness=0.25, fillColor={66,156,240}, fillPattern=FillPattern.VerticalCylinder),
+      Rectangle(extent={{-17,63},{-5,-63}}, lineColor={58,72,90}, lineThickness=0.4, fillColor={160,174,190}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{-14,65},{-8,-65}}, lineColor={30,95,180}, lineThickness=0.25, fillColor={66,156,240}, fillPattern=FillPattern.VerticalCylinder),
+      Rectangle(extent={{5,63},{17,-63}}, lineColor={58,72,90}, lineThickness=0.4, fillColor={160,174,190}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{8,65},{14,-65}}, lineColor={30,95,180}, lineThickness=0.25, fillColor={66,156,240}, fillPattern=FillPattern.VerticalCylinder),
+      Rectangle(extent={{27,63},{39,-63}}, lineColor={58,72,90}, lineThickness=0.4, fillColor={160,174,190}, fillPattern=FillPattern.Solid),
+      Rectangle(extent={{30,65},{36,-65}}, lineColor={30,95,180}, lineThickness=0.25, fillColor={66,156,240}, fillPattern=FillPattern.VerticalCylinder),
+      // 8. 上/下两块全径不锈钢管板（焊满筒体全宽 x=-68..+68，严格隔绝壳程与管箱）
+      Rectangle(
+        extent={{-68,64},{68,58}},
+        lineColor={45,60,80},
+        lineThickness=0.5,
+        fillColor={125,140,158},
+        fillPattern=FillPattern.Solid),
+      Rectangle(
+        extent={{-68,-58},{68,-64}},
+        lineColor={45,60,80},
+        lineThickness=0.5,
+        fillColor={125,140,158},
+        fillPattern=FillPattern.Solid),
+      // 9. 壳程 DashDot 蛇形流线（4 程严格走过折流板开口窗正中，零穿板）+ 精简进/出口红箭头
+      Line(
+        points={{-64,44},{48,44},{48,14.5},{-48,14.5},{-48,-14.5},{48,-14.5},{48,-44},{-64,-44}},
+        color={190,38,18},
+        pattern=LinePattern.DashDot,
+        thickness=0.65),
+      Polygon(
+        points={{-71,44},{-85,50},{-85,38},{-71,44}},
+        lineColor={135,25,10},
+        fillColor={205,45,20},
+        fillPattern=FillPattern.Solid),
+      Polygon(
+        points={{-85,-44},{-71,-38},{-71,-50},{-85,-44}},
+        lineColor={135,25,10},
+        fillColor={205,45,20},
+        fillPattern=FillPattern.Solid),
+      // 10. 管程精简白色向上逆流箭头（中间双管 + 顶/底管箱封头内正中，避开端口圆不遮挡）
+      Polygon(
+        points={{-11,24},{-17,10},{-13.5,10},{-13.5,-24},{-8.5,-24},{-8.5,10},{-5,10},{-11,24}},
+        lineColor={15,55,115},
+        lineThickness=0.25,
+        fillColor={255,255,255},
+        fillPattern=FillPattern.Solid),
+      Polygon(
+        points={{11,24},{5,10},{8.5,10},{8.5,-24},{13.5,-24},{13.5,10},{17,10},{11,24}},
+        lineColor={15,55,115},
+        lineThickness=0.25,
+        fillColor={255,255,255},
+        fillPattern=FillPattern.Solid),
+      Polygon(
+        points={{0,77},{-7,66},{7,66},{0,77}},
+        lineColor={15,55,115},
+        fillColor={255,255,255},
+        fillPattern=FillPattern.Solid),
+      Polygon(
+        points={{0,-66},{-7,-77},{7,-77},{0,-66}},
+        lineColor={15,55,115},
+        fillColor={255,255,255},
+        fillPattern=FillPattern.Solid),
+      // 11. 右侧正立水平文字标注（rotation=0 永不歪倒，且右侧无接管不压线）
+      Text(
+        extent={{74,24},{150,2}},
+        lineColor={0,0,128},
+        textString="%name",
+        textColor={0,0,128}),
+      Text(
+        extent={{74,-4},{150,-26}},
+        lineColor={55,75,105},
+        textString="IHX",
+        textColor={55,75,105})}),
     Documentation(info="<html>
 <h4>模型定位</h4>
 <p>直管管壳式中间热交换器（IHX）分节段一维模型。一次侧（一回路放射性钠）走<b>壳程</b>放热，二次侧（二回路中间钠）走<b>管程</b>吸热；
@@ -574,7 +583,7 @@ textColor={55,75,105})}),
 径向壁面为可替换的 <code>Wall</code>（默认 <code>WallConduction</code>：积分热导率 + 单节点集总热容，可选 <code>nR</code> 分层与污垢热阻），
 壁材为可替换包 <code>WallMaterial</code>（默认 <code>Steel316_IAEA</code> 奥氏体不锈钢变物性）。零 TY 依赖。</p>
 
-<h4>拓扑与端口连接（四个流体端口坐标与 HE1 一致，可原位替换）</h4>
+<h4>拓扑与端口连接（原生立式固定管板管壳式：左壳侧上进下出、上下封头正中管侧底进顶出）</h4>
 <pre>
 shell pipe(portA=shell_in, portB=shell_out)       // 一次侧壳程
 tube  pipe(portA=tube_in,  portB=tube_out)        // 二次侧管程
@@ -615,7 +624,7 @@ Q_closure_err=Q_net_h−Q_wall_storage−Q_fluid_storage 为任意时刻有效�
 
 <h4>设计口径说明（有效管长物理标定）</h4>
 <p>在 550/440↔430/530℃（LMTD=14.43 K）小温差、40 MW 额定换热工况下，若取短管尺寸（φ16×1.2、L=2.0 m、n=1440），316 不锈钢管壁导热上限（2.36 MW/K）低于所需 UA（2.77 MW/K），仅调整对流换热乘子 CF 无法物理可达。
-本模型保持真实 316 不锈钢径向壁阻与纯物理乘子 CF=1.0，将默认有效换热管长标定为 <code>L_total=4.65 m</code>（默认迎风通道 N=40 实测出口 442.31/527.51℃、换热量 40.20 MW，N=60 达 441.54/528.23℃，一次同侧输运延迟约 6.6 s）；如需进行 L=2.0 m 短管对照，可在参数面板直接改回 <code>L_total=2.0</code>。</p>
+本模型保持真实 316 不锈钢径向壁阻与纯物理乘子 CF=1.0，将默认有效换热管长标定为 <code>L_total=5.62 m</code>（默认迎风通道 N=40 在 40 MW 闭合工况下精准对齐 440.00℃ 堆芯入口基准）；如需进行 L=2.0 m 短管对照，可在参数面板直接改回 <code>L_total=2.0</code>。</p>
 
 <h4>使用说明</h4>
 <p>两侧入口接 MassFlowSource_T（锁流量与入口温度），出口接 Boundary_pT（定压）；可用 <code>allowFlowReversal=true</code> 启用两侧 <code>pipe_upwind</code> 双向流（壁面配对仍按正向流设计）。

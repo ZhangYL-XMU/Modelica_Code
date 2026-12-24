@@ -4,7 +4,7 @@ model Test_ALIP_HighTemp
   import SI = Modelica.Units.SI;
   import Modelica.Fluid.Types.Dynamics;
 
-  package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium;
+  package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA;
 
   parameter SI.MassFlowRate m_flow_nom = 107.4345 "恒定额定质量流量 [kg/s]";
   parameter SI.Pressure p_out_nom = 3.5e5 "出口背压 [Pa]";

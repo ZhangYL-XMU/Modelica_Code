@@ -4,7 +4,7 @@ model Test_ALIP_ClosedLoop_Sodium
   import SI = Modelica.Units.SI;
   import Modelica.Fluid.Types.Dynamics;
 
-  package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium;
+  package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA;
 
   parameter SI.Temperature T_cold_start = 713.15 "冷段初始温度（440 °C）[K]";
   parameter SI.Temperature T_hot_start = 741.15 "热段初始温度（468 °C，对应 10 MW / 280.6 kg/s）[K]";

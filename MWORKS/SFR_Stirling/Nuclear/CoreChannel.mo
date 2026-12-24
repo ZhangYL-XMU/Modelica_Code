@@ -49,6 +49,12 @@ model CoreChannel
     annotation(Dialog(tab = "几何与配流", group = "轴向分段"));
   final parameter Integer Nw_active = N_active - 1
     "活性段体心控制体数与燃料棒轴向分段数 [-]";
+  parameter Integer nR_fuel(min = 2) = 8
+    "燃料芯块径向等面积环数 [-]"
+    annotation(Dialog(tab = "几何与配流", group = "轴向分段"));
+  parameter Integer nR_clad(min = 1) = 2
+    "包壳径向等厚环数 [-]"
+    annotation(Dialog(tab = "几何与配流", group = "轴向分段"));
 
   parameter Real axialShape[Nw_active] = fill(1.0 / (Nw_active * 1.0), Nw_active)
     "活性段轴向功率归一化分布（和为 1）[-]"
@@ -72,6 +78,22 @@ model CoreChannel
   parameter SI.Power Q_init(min = 0.0) = 0.0
     "初始化用通道额定热功率（>0 启用燃料棒解析抛物线径向初温；=0 沿用均匀初温）[W]"
     annotation(Dialog(tab = "热工与初始化", group = "初值"));
+  parameter SI.Temperature T_active_init_vec[Nw_active] =
+    {T_in_start + (T_out_start - T_in_start) * ((j * 1.0) / (Nw_active * 1.0))
+     for j in 1:Nw_active}
+    "活性段一阶迎风体心沿轴初始温度剖面 [K]"
+    annotation(Dialog(tab = "热工与初始化", group = "初值"));
+  parameter Boolean useExactNodeInit = false
+    "true=使用外部给定的精确燃料与包壳节点初温矩阵；false=使用解析初温"
+    annotation(Evaluate = true, Dialog(tab = "热工与初始化", group = "初值"), choices(checkBox = true));
+  parameter SI.Temperature T_fuel_init_mat[Nw_active, nR_fuel] =
+    fill(0.5 * (T_in_start + T_out_start) + 100.0, Nw_active, nR_fuel)
+    "外部给定的燃料节点初始温度矩阵 [K]"
+    annotation(Dialog(tab = "热工与初始化", group = "初值", enable = useExactNodeInit));
+  parameter SI.Temperature T_clad_init_mat[Nw_active, nR_clad] =
+    fill(0.5 * (T_in_start + T_out_start) + 2.0, Nw_active, nR_clad)
+    "外部给定的包壳节点初始温度矩阵 [K]"
+    annotation(Dialog(tab = "热工与初始化", group = "初值", enable = useExactNodeInit));
 
   //===========================================================================
   // 局部反应性反馈参数（供全局点堆汇总模式使用）
@@ -101,10 +123,6 @@ model CoreChannel
     "本通道冷却剂额定参考有效温度 [K]"
     annotation(Dialog(tab = "局部反应性反馈", group = "参考温度"));
 
-  final parameter SI.Temperature T_active_init_vec[Nw_active] =
-    {T_in_start + (T_out_start - T_in_start) * ((j * 1.0) / (Nw_active * 1.0))
-     for j in 1:Nw_active}
-    "活性段一阶迎风体心沿轴线性初始温度剖面（末节与出口温连续衔接）[K]";
   final parameter SI.Temperature T_fuel_init_vec[Nw_active] =
     {T_active_init_vec[j] + 100.0 for j in 1:Nw_active}
     "燃料芯块沿轴线性初始温度剖面 [K]";
@@ -277,6 +295,8 @@ model CoreChannel
 
   SFR_Stirling.Nuclear.FuelRodRadialUO2 fuelRod(
     N = Nw_active,
+    nR_fuel = nR_fuel,
+    nR_clad = nR_clad,
     n_assy = n_assy,
     n_pins = n_pins,
     L_active = L_active,
@@ -286,7 +306,10 @@ model CoreChannel
     T_fuel_start = 0.5 * (T_in_start + T_out_start) + 100.0,
     T_clad_start = 0.5 * (T_in_start + T_out_start) + 2.0,
     T_fuel_start_vec = T_fuel_init_vec,
-    T_clad_start_vec = T_clad_init_vec)
+    T_clad_start_vec = T_clad_init_vec,
+    useCustomNodeStart = useExactNodeInit,
+    T_fuel_custom_start = T_fuel_init_mat,
+    T_clad_custom_start = T_clad_init_mat)
     "活性段一维径向二氧化铀燃料棒组"
     annotation(Placement(transformation(origin = {-56, 8}, extent = {{-18, -18}, {18, 18}})));
 

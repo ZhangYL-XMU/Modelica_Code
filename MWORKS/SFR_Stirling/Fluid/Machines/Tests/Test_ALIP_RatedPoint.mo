@@ -4,7 +4,7 @@ model Test_ALIP_RatedPoint
   import SI = Modelica.Units.SI;
   import Modelica.Fluid.Types.Dynamics;
 
-  package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium;
+  package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA;
 
   parameter SI.Temperature T_in_nom = 693.15 "额定钠温（420 °C）[K]";
   parameter SI.MassFlowRate m_flow_nom = 107.4345 "额定质量流量（452 m3/h @ 420 °C）[kg/s]";

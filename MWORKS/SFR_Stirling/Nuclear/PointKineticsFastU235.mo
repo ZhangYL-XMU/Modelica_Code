@@ -25,31 +25,55 @@ model PointKineticsFastU235
     annotation(Dialog(tab = "功率与通道", group = "多通道分配"));
 
   //===========================================================================
-  // 快谱高浓铀六组缓发中子动力学参数
+  // 快谱高浓铀六组缓发中子动力学参数（支持参数表一键下拉切换与自定义）
   //===========================================================================
-  parameter Real beta_eff_nom(min = 1e-5) = 0.0069
-    "总有效缓发中子份额 [-]"
+  parameter DelayedNeutronTable.Preset delayedNeutronSet =
+    DelayedNeutronTable.Preset.FastU235_CoreEff
+    "缓发中子参数预设（下拉一键切换高浓铀快堆有效版 / 纯U235快裂变物理版 / 自定义）"
+    annotation(Dialog(tab = "中子动力学", group = "参数预设"));
+  parameter Real beta_eff_nom(min = 1e-5) =
+    if delayedNeutronSet == DelayedNeutronTable.Preset.FastU235_CoreEff then
+      DelayedNeutronTable.FastU235_CoreEff.beta_total
+    elseif delayedNeutronSet == DelayedNeutronTable.Preset.FastU235_Bare then
+      DelayedNeutronTable.FastU235_Bare.beta_total
+    else
+      DelayedNeutronTable.FastU235_CoreEff.beta_total
+    "总有效缓发中子份额（随预设自动切换，亦可手动覆盖）[-]"
     annotation(Dialog(tab = "中子动力学", group = "快谱参数"));
   parameter Real beta_i[nI] =
     {if nI == 6 then
-       beta_eff_nom * (if k == 1 then 0.038 elseif k == 2 then 0.213 elseif k == 3 then 0.188
-                       elseif k == 4 then 0.407 elseif k == 5 then 0.128 else 0.026)
+       (if delayedNeutronSet == DelayedNeutronTable.Preset.FastU235_CoreEff then
+          beta_eff_nom * DelayedNeutronTable.FastU235_CoreEff.a_i[min(k, 6)]
+        elseif delayedNeutronSet == DelayedNeutronTable.Preset.FastU235_Bare then
+          beta_eff_nom * DelayedNeutronTable.FastU235_Bare.a_i[min(k, 6)]
+        else
+          beta_eff_nom * DelayedNeutronTable.FastU235_CoreEff.a_i[min(k, 6)])
      else
        beta_eff_nom / nI
      for k in 1:nI}
-    "各组有效缓发中子份额 [-]"
+    "各组有效缓发中子份额（预设自动查表，选 Custom 时可手填六组数组）[-]"
     annotation(Dialog(tab = "中子动力学", group = "快谱参数"));
   parameter Real lambda_i[nI](each unit = "1/s") =
     {if nI == 6 then
-       (if k == 1 then 0.0127 elseif k == 2 then 0.0317 elseif k == 3 then 0.115
-        elseif k == 4 then 0.311 elseif k == 5 then 1.40 else 3.87)
+       (if delayedNeutronSet == DelayedNeutronTable.Preset.FastU235_CoreEff then
+          DelayedNeutronTable.FastU235_CoreEff.lambda_i[min(k, 6)]
+        elseif delayedNeutronSet == DelayedNeutronTable.Preset.FastU235_Bare then
+          DelayedNeutronTable.FastU235_Bare.lambda_i[min(k, 6)]
+        else
+          DelayedNeutronTable.FastU235_CoreEff.lambda_i[min(k, 6)])
      else
        0.1
      for k in 1:nI}
-    "各组缓发中子先驱核衰变常数 [1/s]"
+    "各组缓发中子先驱核衰变常数（预设自动查表，选 Custom 时可手填六组数组）[1/s]"
     annotation(Dialog(tab = "中子动力学", group = "快谱参数"));
-  parameter SI.Time Lambda(min = 1e-9) = 2.5e-7
-    "快中子瞬发代时间 [s]"
+  parameter SI.Time Lambda(min = 1e-9) =
+    if delayedNeutronSet == DelayedNeutronTable.Preset.FastU235_CoreEff then
+      DelayedNeutronTable.FastU235_CoreEff.Lambda
+    elseif delayedNeutronSet == DelayedNeutronTable.Preset.FastU235_Bare then
+      DelayedNeutronTable.FastU235_Bare.Lambda
+    else
+      DelayedNeutronTable.FastU235_CoreEff.Lambda
+    "快中子瞬发代时间（预设自动查表，亦可手动覆盖）[s]"
     annotation(Dialog(tab = "中子动力学", group = "快谱参数"));
 
   // 平均中子通量换算参数（仅作诊断输出，不影响功率动力学方程）
@@ -133,10 +157,21 @@ model PointKineticsFastU235
   //===========================================================================
   // 派生初值与汇总常量
   //===========================================================================
+  parameter SI.Power Q_fission_start(min = 0.0) = Q_nominal
+    "裂变功率初始状态值 [W]"
+    annotation(Dialog(tab = "功率与通道", group = "初始化"));
+  parameter SI.Temperature T_grid_lag_start(min = 250.0) = T_ref_core_in
+    "下栅板联箱一阶热滞后初始有效温度 [K]"
+    annotation(Dialog(tab = "反应性反馈", group = "初始化"));
+  parameter SI.Temperature T_CRDL_lag_start(min = 250.0) = T_ref_core_out
+    "控制棒驱动线一阶热滞后初始有效温度 [K]"
+    annotation(Dialog(tab = "反应性反馈", group = "初始化"));
+
   final parameter Real Beta = sum(beta_i) "总有效缓发中子份额 [-]";
-  final parameter Real C_i_start[nI] =
-    {beta_i[i] / (lambda_i[i] * Lambda) * Q_nominal for i in 1:nI}
-    "稳态功率当量先驱核浓度初值 [W]";
+  parameter Real C_i_start[nI] =
+    {beta_i[i] / (lambda_i[i] * Lambda) * Q_fission_start for i in 1:nI}
+    "稳态功率当量先驱核浓度初值 [W]"
+    annotation(Dialog(tab = "中子动力学", group = "初始化"));
   final parameter Real alpha_iso_total_pcm =
     1.0e5 * (K_doppler / T_ref_fuel + alpha_fuel_ax + alpha_clad + alpha_coolant + alpha_grid + alpha_CRDL)
     "额定参考态下全堆均匀等温总温度反应性系数（不含轴向温升梯度驱动的组件弯曲项）[pcm/K]";
@@ -230,13 +265,13 @@ model PointKineticsFastU235
   //===========================================================================
   // 动态状态变量与分项反馈诊断量
   //===========================================================================
-  SI.Power Q_fission(start = Q_nominal, fixed = true)
+  SI.Power Q_fission(start = Q_fission_start, fixed = true)
     "反应堆裂变功率主状态（fixed=true 防收敛至零解；闭环接入 PID 时须设 PID initType=NoInit）[W]";
   Real C_i[nI](start = C_i_start, each fixed = true)
     "各组功率当量缓发中子先驱核浓度 [W]";
-  SI.Temperature T_grid_lag(start = T_ref_core_in, fixed = true)
+  SI.Temperature T_grid_lag(start = T_grid_lag_start, fixed = true)
     "下栅板联箱一阶热滞后有效温度 [K]";
-  SI.Temperature T_CRDL_lag(start = T_ref_core_out, fixed = true)
+  SI.Temperature T_CRDL_lag(start = T_CRDL_lag_start, fixed = true)
     "控制棒驱动线一阶热滞后有效温度 [K]";
 
   SI.Power Q_decay "停堆衰变热功率 [W]";

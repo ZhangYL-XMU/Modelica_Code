@@ -8,9 +8,9 @@ model test_pipe_upwind_NaturalCirculation
   //===========================================================================
   // 可替换介质与运行工况参数
   //===========================================================================
-  replaceable package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium
+  replaceable package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA
     constrainedby Modelica.Media.Interfaces.PartialMedium
-    "环路工质（默认变物性液态钠 Sodium；可切换 Sodium_table 等变密度介质）"
+    "环路工质（默认 IAEA 变物性液态钠 Sodium_IAEA）"
     annotation(choicesAllMatching = true);
 
   // 环路几何（严格满足 H_heat + H_riser == H_cool + H_down，总高差闭合 Σheight_ab = 0）

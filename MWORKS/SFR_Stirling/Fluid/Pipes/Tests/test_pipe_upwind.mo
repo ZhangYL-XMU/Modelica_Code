@@ -5,9 +5,9 @@ model test_pipe_upwind
   import Modelica.Constants;
   import Modelica.Fluid.Types.Dynamics;
 
-  replaceable package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium
+  replaceable package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA
     constrainedby Modelica.Media.Interfaces.PartialMedium
-    "被测工质（默认变物性 Sodium；可 redeclare 为 ConstantPropertyLiquidSodium 或 Sodium_table）"
+    "被测工质（默认 IAEA 变物性钠 Sodium_IAEA；可 redeclare 为 ConstantPropertyLiquidSodium 或 Sodium_table）"
     annotation(choicesAllMatching = true);
 
   replaceable model HeatTransfer =

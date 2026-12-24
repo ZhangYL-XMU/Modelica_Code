@@ -4,7 +4,7 @@ model Test_ALIP_VFD_Control
   import SI = Modelica.Units.SI;
   import Modelica.Fluid.Types.Dynamics;
 
-  package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium;
+  package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA;
 
   parameter SI.Temperature T_in_nom = 693.15 "入口钠温（420 °C）[K]";
   parameter SI.Pressure p_base = 1.0e5 "基准压力 [Pa]";

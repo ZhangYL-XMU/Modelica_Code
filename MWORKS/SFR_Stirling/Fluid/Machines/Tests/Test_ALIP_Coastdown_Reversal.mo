@@ -4,7 +4,7 @@ model Test_ALIP_Coastdown_Reversal
   import SI = Modelica.Units.SI;
   import Modelica.Fluid.Types.Dynamics;
 
-  package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium;
+  package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA;
 
   parameter SI.Temperature T_cold = 693.15 "入口冷钠温度（420 °C）[K]";
   parameter SI.Temperature T_hot_rev = 723.15 "出口侧倒流热钠温度（450 °C）[K]";

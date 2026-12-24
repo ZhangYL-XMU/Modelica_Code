@@ -4,7 +4,7 @@ model Test_ALIP_QH_Curve
   import SI = Modelica.Units.SI;
   import Modelica.Fluid.Types.Dynamics;
 
-  package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium;
+  package Medium = SFR_Stirling.Media.Fluids.Sodium.Sodium_IAEA;
 
   parameter SI.Temperature T_in_nom = 693.15 "扫频基准温度（420 °C）[K]";
   parameter SI.Velocity v_min = -5.0 "扫描起始流速（反向倒流）[m/s]";
